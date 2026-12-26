@@ -9,7 +9,7 @@ const options = [
   ...new Set(projects.flatMap((project) => project.technologies)),
 ].sort();
 
-export function FeaturedProjects() {
+export function FeaturedProjects({ writeupIds }: { writeupIds: string[] }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -93,7 +93,16 @@ export function FeaturedProjects() {
               <div className="flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4">
                   <h3 className="text-2xl font-medium tracking-tight sm:text-3xl">
-                    {title}
+                    {writeupIds.includes(id) ? (
+                      <a
+                        href={`/projects/${id}`}
+                        className="decoration-1 hover:text-muted-foreground"
+                      >
+                        {title}
+                      </a>
+                    ) : (
+                      title
+                    )}
                   </h3>
                   <a
                     href={source}

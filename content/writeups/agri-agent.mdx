@@ -1,0 +1,11 @@
+Imagine weighing two batches of broilers on the same morning. Both entries describe the same type of bird. To see how either group has grown since its last weigh-in, the person raising them needs to know which batch each reading belongs to.
+
+## A log for each batch
+
+Agri Agent groups broilers, layers and ducks into batches. The poultry type describes the birds. The batch identifies the group whose weight is being tracked, even when several groups share a type.
+
+## Where a reading goes
+
+When someone records a weight, the Flutter client sends it to the selected batch’s weight log. The [batch repository](https://github.com/gvillaluz/agri_agent/blob/21704bd35a1db008c39b590951335fc982137514/agri_agent/lib/features/growth/data/repositories/batch_repository_impl.dart) translates API responses into the objects the app uses to represent batches and readings.
+
+That separation matters at the next weigh-in. Each new entry belongs to the history of one group, so the two batches can be followed independently.

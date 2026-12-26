@@ -1,0 +1,11 @@
+People checking local flood conditions have two immediate questions. What was the last recorded water level? Where can I find help nearby? The mobile app pairs a water level display with a directory of evacuation centers and emergency contacts.
+
+## Which reading appears first?
+
+The [API query](https://github.com/gvillaluz/flood-monitoring-app/blob/6b8f84a801bce844cdf08eba96b46a30fc7decfe/backend/app/crud/flood_records.py) returns up to seven records, newest first. The home screen takes the first record for its status display. That makes the order of the response part of how the screen works.
+
+## When the level is missing
+
+If the first record has no water level, the [status display](https://github.com/gvillaluz/flood-monitoring-app/blob/6b8f84a801bce844cdf08eba96b46a30fc7decfe/flood-monitoring/src/screens/Home/components/CurrentStatus/CurrentStatus.tsx) uses a neutral color. A missing reading gives no indication that the water is low.
+
+Even a recorded level has a limit. Sorting tells us which observation came last, but it cannot tell us how closely that observation reflects conditions right now.

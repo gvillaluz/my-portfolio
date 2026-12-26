@@ -2,6 +2,11 @@ import { Engraving } from "./engraving";
 import { FeaturedProjects } from "./featured-projects";
 import type { ComponentType } from "react";
 import { profile } from "@/content/profile";
+import { publishedWriteups } from "@/content/writeups";
+
+function Projects() {
+  return <FeaturedProjects writeupIds={[...publishedWriteups.keys()]} />;
+}
 
 function About() {
   return (
@@ -35,5 +40,5 @@ type HomeSection = { id: string; label: string; Content: ComponentType };
 // Add a section only when its published data is available.
 export const homeSections: HomeSection[] = [
   { id: "about", label: "About", Content: About },
-  { id: "projects", label: "Projects", Content: FeaturedProjects },
+  { id: "projects", label: "Projects", Content: Projects },
 ];
