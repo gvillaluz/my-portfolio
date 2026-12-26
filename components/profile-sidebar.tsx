@@ -1,3 +1,4 @@
+import { ContactLink } from "./contact";
 import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { LocalTime } from "./local-time";
@@ -31,6 +32,7 @@ export function ProfileSidebar() {
           {profile.timeZone && <LocalTime timeZone={profile.timeZone} />}
         </p>
       )}
+      <ContactLink>Let’s Talk</ContactLink>{" "}
       {profile.resume && (
         <Button asChild className="mt-6 w-full">
           <a href={profile.resume}>View Résumé</a>
