@@ -121,3 +121,28 @@ test("unpublished content has no share image", async ({ request }) => {
     ).toBe(404);
   }
 });
+
+test("public pages, metadata and search exclude controlled test materials", async ({
+  page, request,
+}) => {
+  test.skip(!!process.env.TEST_CONTENT);
+  const fixtures = /Private draft|Testing scroll position|A keyboard shortcut|profile-fixture|inquiries@example\.com|Example (Lab|Studio|Shop|Institute|College)|VS Code on Linux|lorem ipsum|coming soon/i;
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const [, url] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
+    const path = new URL(url).pathname;
+    const response = await page.goto(path);
+    expect(await response!.text(), path).not.toMatch(fixtures);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", url);
+    await page.getByRole("button", { name: "Search portfolio" }).click();
+    await expect(page.getByRole("option").first()).toBeVisible();
+    await expect(page.getByRole("dialog")).not.toContainText(fixtures);
+  }
+  for (const path of [
+    "/writing/scroll-position", "/writing/keyboard-shortcut",
+    "/share/writing-scroll-position.png", "/share/writing-keyboard-shortcut.png",
+    "/_next/static/profile/resume.pdf", "/_next/static/profile/portrait.svg",
+  ]) {
+    expect((await request.get(path)).status(), path).toBe(404);
+  }
+});

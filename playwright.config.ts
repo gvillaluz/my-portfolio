@@ -11,7 +11,7 @@ export default defineConfig({
   testDir: "./tests",
   use: { baseURL },
   webServer: {
-    env: { PORTFOLIO_TEST_BUILD: "1" },
+    env: { PORTFOLIO_TEST_BUILD: "1", PLAUSIBLE_ENDPOINT: "/api/event" },
     command: [
       "npm run build",
       process.env.TEST_CONTENT === "full" &&
