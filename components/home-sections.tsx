@@ -39,8 +39,8 @@ type HomeSection = { id: string; label: string; Content: ComponentType };
 export const homeSections: HomeSection[] = [
   { id: "about", label: "About", Content: About },
   { id: "projects", label: "Projects", Content: FeaturedProjects },
-  { id: "stack", label: "Stack", Content: Stack },
   ...(beyondCodingGroups.length
     ? [{ id: "beyond-coding", label: "Beyond Coding", Content: BeyondCoding }]
     : []),
+  { id: "stack", label: "Stack", Content: Stack },
 ];
