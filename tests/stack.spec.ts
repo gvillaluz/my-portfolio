@@ -75,24 +75,12 @@ for (const state of ["empty", "failed"]) {
       page.getByRole("heading", { name: "Technology stack" }),
     ).toBeVisible();
 
-    const projects = page
+    await page
       .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "Projects", exact: true });
-    if (await projects.count()) {
-      await projects.click();
-      await expect(
-        page.getByRole("region", { name: "Projects" }),
-      ).toBeVisible();
-    } else if (process.env.TEST_CONTENT !== "partial") {
-      await page
-        .getByRole("region", { name: "About" })
-        .getByRole("link", { name: "Enrollment System" })
-        .click();
-      await expect(page).toHaveURL(
-        "https://github.com/gvillaluz/enrollment-system",
-      );
-      await page.goBack();
-    }
+      .getByRole("link", { name: "Projects", exact: true })
+      .click();
+    await expect(page).toHaveURL(/#projects$/);
+    await expect(page.getByRole("region", { name: "Projects" })).toBeFocused();
     await page.getByRole("link", { name: "GitHub", exact: true }).click();
     await expect(page).toHaveURL("https://github.com/gvillaluz");
   });
