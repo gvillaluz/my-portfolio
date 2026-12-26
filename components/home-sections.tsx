@@ -1,9 +1,14 @@
 import { BeyondCoding } from "./beyond-coding";
 import { beyondCodingGroups } from "@/content/beyond-coding";
+import { publishedWriting } from "@/content/writing";
+import { WritingList } from "./writing";
 import { historySections } from "./history";
 import { Engraving } from "./engraving";
 import { FeaturedProjects } from "./featured-projects";
 import { Stack } from "./stack";
+import { Services } from "./services";
+import { Contact } from "./contact";
+import { email } from "@/content/contact";
 import type { ComponentType } from "react";
 import { profile } from "@/content/profile";
 
@@ -29,6 +34,15 @@ function About() {
           </>
         )}
       </p>
+      {profile.resume && (
+        <a
+          className="mt-4 inline-block text-sm"
+          href={profile.resume}
+          download="Kian Gabriel V. Salaysay.pdf"
+        >
+          Download Résumé
+        </a>
+      )}
       <Engraving />
     </>
   );
@@ -45,4 +59,9 @@ export const homeSections: HomeSection[] = [
     ? [{ id: "beyond-coding", label: "Beyond Coding", Content: BeyondCoding }]
     : []),
   { id: "stack", label: "Stack", Content: Stack },
+  { id: "services", label: "Services", Content: Services },
+  ...(publishedWriting.length
+    ? [{ id: "writing", label: "Writing", Content: WritingList }]
+    : []),
+  ...(email ? [{ id: "contact", label: "Contact", Content: Contact }] : []),
 ];
