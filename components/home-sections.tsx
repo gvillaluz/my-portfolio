@@ -1,4 +1,7 @@
 import { Engraving } from "./engraving";
+import { Services } from "./services";
+import { Contact } from "./contact";
+import { email } from "@/content/contact";
 import type { ComponentType } from "react";
 import { profile } from "@/content/profile";
 
@@ -34,4 +37,6 @@ type HomeSection = { id: string; label: string; Content: ComponentType };
 // Add a section only when its published data is available.
 export const homeSections: HomeSection[] = [
   { id: "about", label: "About", Content: About },
+  { id: "services", label: "Services", Content: Services },
+  ...(email ? [{ id: "contact", label: "Contact", Content: Contact }] : []),
 ];

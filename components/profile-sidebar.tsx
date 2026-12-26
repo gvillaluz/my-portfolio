@@ -1,3 +1,4 @@
+import { ContactLink } from "./contact";
 import { ArrowUpRight } from "lucide-react";
 import { profile } from "@/content/profile";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ export function ProfileSidebar() {
       <p className="mt-1 font-mono text-sm tracking-tight text-muted-foreground">
         {profile.role}
       </p>
+      <ContactLink>Let’s Talk</ContactLink>{" "}
       <Button asChild className="mt-6">
         <a href={profile.github}>
           GitHub <ArrowUpRight aria-hidden size={17} />
