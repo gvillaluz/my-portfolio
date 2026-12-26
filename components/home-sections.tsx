@@ -1,3 +1,5 @@
+import { publishedWriting } from "@/content/writing";
+import { WritingList } from "./writing";
 import { Engraving } from "./engraving";
 import { FeaturedProjects } from "./featured-projects";
 import { Stack } from "./stack";
@@ -51,5 +53,8 @@ export const homeSections: HomeSection[] = [
   { id: "projects", label: "Projects", Content: FeaturedProjects },
   { id: "stack", label: "Stack", Content: Stack },
   { id: "services", label: "Services", Content: Services },
+  ...(publishedWriting.length
+    ? [{ id: "writing", label: "Writing", Content: WritingList }]
+    : []),
   ...(email ? [{ id: "contact", label: "Contact", Content: Contact }] : []),
 ];

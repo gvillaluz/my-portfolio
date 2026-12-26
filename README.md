@@ -25,3 +25,9 @@ $env:TEST_CONTENT = "full"
 npm test
 Remove-Item Env:TEST_CONTENT, Env:TEST_PORT
 ```
+
+## Writing
+
+Statically import each local `.mdx` file in `content/writing.ts` and add a record to `entries` in display order. Set `Body` to the imported component. Supply a title, summary, ISO date (YYYY-MM-DD), type (`Technical article` or `Learning note`) and unique URL-safe slug. Keep the slug stable once published at `/writing/<slug>`. Start body headings at level two. The shared MDX components also work with static imports for project write-ups.
+
+Set `published: false` until the piece is ready. Only published records appear in Writing and resolve at their URLs. The full Playwright build includes both writing types and a draft. The partial build contains only a draft.
