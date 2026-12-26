@@ -2,6 +2,7 @@ import { publishedWriting } from "@/content/writing";
 import { WritingList } from "./writing";
 import { Engraving } from "./engraving";
 import { FeaturedProjects } from "./featured-projects";
+import { Stack } from "./stack";
 import type { ComponentType } from "react";
 import { profile } from "@/content/profile";
 
@@ -38,6 +39,7 @@ type HomeSection = { id: string; label: string; Content: ComponentType };
 export const homeSections: HomeSection[] = [
   { id: "about", label: "About", Content: About },
   { id: "projects", label: "Projects", Content: FeaturedProjects },
+  { id: "stack", label: "Stack", Content: Stack },
   ...(publishedWriting.length
     ? [{ id: "writing", label: "Writing", Content: WritingList }]
     : []),
