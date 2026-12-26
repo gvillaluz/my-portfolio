@@ -2,22 +2,18 @@ import { projectPage, metadataFor, StructuredData } from "@/lib/discovery";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { NavTools } from "@/components/nav-tools";
-import { projects } from "@/content/projects";
 import { publishedWriteups } from "@/content/writeups";
 import { profile } from "@/content/profile";
 
 export function generateStaticParams() {
-  return projects
-    .filter(({ id }) => publishedWriteups.has(id))
-    .map(({ id }) => ({ id }));
+  return publishedWriteups.map(({ project }) => ({ id: project.id }));
 }
 
 async function getWriteup({ params }: PageProps<"/projects/[id]">) {
   const { id } = await params;
-  const project = projects.find((item) => item.id === id);
-  const Body = publishedWriteups.get(id);
-  if (!project || !Body) notFound();
-  return { project, Body };
+  const writeup = publishedWriteups.find(({ project }) => project.id === id);
+  if (!writeup) notFound();
+  return writeup;
 }
 
 export async function generateMetadata(props: PageProps<"/projects/[id]">) {

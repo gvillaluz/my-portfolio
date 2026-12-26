@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { animate } from "motion/mini";
+import { Button } from "./ui/button";
 import { Search, X } from "lucide-react";
 
 type Destination = {
@@ -22,6 +24,15 @@ export function SearchDialog({ items }: { items: Destination[] }) {
     return terms.every((term) => text.includes(term));
   });
 
+  function openSearch() {
+    const element = dialog.current;
+    if (!element || element.open) return;
+    element.showModal();
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      animate(element, { opacity: [0, 1] }, { duration: 0.12 });
+    }
+  }
+
   function updateQuery(value: string) {
     setQuery(value);
     setActive(0);
@@ -39,7 +50,7 @@ export function SearchDialog({ items }: { items: Destination[] }) {
     function shortcut(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        dialog.current?.showModal();
+        openSearch();
       }
     }
     document.addEventListener("keydown", shortcut);
@@ -54,19 +65,20 @@ export function SearchDialog({ items }: { items: Destination[] }) {
 
   return (
     <>
-      <button
+      <Button
         type="button"
         aria-label="Search portfolio"
         disabled={!ready}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+k Meta+k"
         title="Search portfolio (Ctrl or ⌘ K)"
-        className="inline-flex h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-full border hover:bg-muted lg:px-4"
-        onClick={() => dialog.current?.showModal()}
+        variant="outline"
+        className="min-w-11 cursor-pointer gap-2 rounded-full px-0 lg:px-4"
+        onClick={openSearch}
       >
         <Search size={18} aria-hidden />
         <span className="hidden font-mono text-sm lg:inline">Search</span>
-      </button>
+      </Button>
       <dialog
         ref={dialog}
         aria-label="Portfolio search"
@@ -100,14 +112,15 @@ export function SearchDialog({ items }: { items: Destination[] }) {
               }
             }}
           />
-          <button
+          <Button
             type="button"
             aria-label="Close search"
-            className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full hover:bg-muted"
+            variant="icon"
+            className="cursor-pointer"
             onClick={() => dialog.current?.close()}
           >
             <X size={18} aria-hidden />
-          </button>
+          </Button>
         </div>
         <ul
           role="listbox"
@@ -138,16 +151,16 @@ export function SearchDialog({ items }: { items: Destination[] }) {
             : "No results. Try a different title or technology."}
         </p>
         {!results.length && (
-          <button
+          <Button
             type="button"
-            className="mx-auto mb-5 mt-3 block min-h-11 cursor-pointer rounded-full bg-foreground px-5 text-sm text-background"
+            className="mx-auto mb-5 mt-3 flex cursor-pointer rounded-full"
             onClick={() => {
               updateQuery("");
               input.current?.focus();
             }}
           >
             Clear search
-          </button>
+          </Button>
         )}
         <p className="hidden border-t px-5 py-3 font-mono text-xs text-muted-foreground sm:block">
           ↑ ↓ Move · Enter Open · Esc Close

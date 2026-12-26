@@ -14,7 +14,8 @@ import { profile } from "@/content/profile";
 import { publishedWriteups } from "@/content/writeups";
 
 function Projects() {
-  return <FeaturedProjects writeupIds={[...publishedWriteups.keys()]} />;
+  const writeupIds = publishedWriteups.map(({ project }) => project.id);
+  return <FeaturedProjects writeupIds={writeupIds} />;
 }
 
 function About() {

@@ -7,8 +7,9 @@ test("keyboard users can override the device theme and return to System", async 
   await page.goto("/");
   const appearance = page.getByRole("group", { name: "Appearance" });
   const github = page.getByRole("link", { name: "GitHub", exact: true });
-  const full = process.env.TEST_CONTENT === "full";
-  const primary = full ? page.getByRole("link", { name: "View Résumé" }) : github;
+  const resume = page.getByRole("link", { name: "View Résumé" });
+  const hasResume = await resume.isVisible();
+  const primary = hasResume ? resume : github;
   const light = ["rgb(250, 250, 250)", "rgb(24, 24, 24)"] as const;
   const dark = ["rgb(18, 18, 18)", "rgb(245, 245, 245)"] as const;
 
@@ -29,7 +30,7 @@ test("keyboard users can override the device theme and return to System", async 
     );
     await expect(primary).toHaveCSS("background-color", foreground);
     await expect(primary).toHaveCSS("color", background);
-    if (full) {
+    if (hasResume) {
       await expect(github).toHaveCSS("color", foreground);
       await expect(github).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
     }
@@ -68,8 +69,51 @@ test("reduced motion keeps profile and filter interactions immediate", async ({
     await expect(control).toHaveCSS("animation-name", "none");
     await expect(control).toHaveCSS("transform", "none");
   }
+  await page.getByRole("button", { name: "Search portfolio" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveCSS("opacity", "1");
+  expect(await dialog.evaluate((element) => element.getAnimations().length)).toBe(0);
+  await page.keyboard.press("Escape");
   await filters.click();
   await expect(
     page.getByRole("button", { name: "Flutter", exact: true }),
   ).toBeVisible();
+});
+
+test("appearance follows the reader through a project and reload", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  const dark = page.getByRole("radio", { name: "Dark" });
+  await dark.check();
+  await page.getByRole("link", { name: "Agri Agent", exact: true }).click();
+  await expect(page).toHaveURL("/projects/agri-agent");
+  await expect(dark).toBeChecked();
+  await page.reload();
+  await expect(dark).toBeChecked();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(18, 18, 18)");
+  await page.getByRole("radio", { name: "System" }).check();
+  await page.getByRole("link", { name: "Back to projects" }).click();
+  await expect(page).toHaveURL("/#projects");
+  await expect(page.getByRole("radio", { name: "System" })).toBeChecked();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(250, 250, 250)");
+});
+
+test("appearance remains usable when storage is blocked", async ({ page }) => {
+  const errors: Error[] = [];
+  page.on("pageerror", (error) => errors.push(error));
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Storage disabled", "SecurityError");
+      },
+    });
+  });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect(page.getByRole("radio", { name: "System" })).toBeChecked();
+  await page.getByRole("radio", { name: "Light" }).check();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(250, 250, 250)");
+  await page.getByRole("radio", { name: "System" }).check();
+  await expect(page.locator("body")).toHaveCSS("background-color", "rgb(18, 18, 18)");
+  expect(errors).toEqual([]);
 });

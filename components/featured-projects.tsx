@@ -1,5 +1,6 @@
 "use client";
 
+import { projectPath } from "@/lib/paths";
 import { useRef, useState } from "react";
 import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -95,7 +96,7 @@ export function FeaturedProjects({ writeupIds }: { writeupIds: string[] }) {
                   <h3 className="text-2xl font-medium tracking-tight sm:text-3xl">
                     {writeupIds.includes(id) ? (
                       <a
-                        href={`/projects/${id}`}
+                        href={projectPath(id)}
                         className="decoration-1 hover:text-muted-foreground"
                       >
                         {title}

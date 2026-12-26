@@ -1,3 +1,4 @@
+import { writingPath } from "@/lib/paths";
 import { publishedWriting, type Writing } from "@/content/writing";
 
 export function WritingDetails({ piece }: { piece: Writing }) {
@@ -18,7 +19,7 @@ export function WritingList() {
           <li key={piece.slug} className="space-y-2 py-6">
             <WritingDetails piece={piece} />
             <h3 className="text-xl font-medium tracking-tight">
-              <a href={`/writing/${piece.slug}`}>{piece.title}</a>
+              <a href={writingPath(piece.slug)}>{piece.title}</a>
             </h3>
             <p className="text-muted-foreground">{piece.summary}</p>
           </li>

@@ -1,7 +1,7 @@
 import { homeSections } from "./home-sections";
 import { ThemeSwitcher } from "./theme-switcher";
 import { publishedWriting } from "@/content/writing";
-import { projects } from "@/content/projects";
+import { projectPath, writingPath } from "@/lib/paths";
 import { publishedWriteups } from "@/content/writeups";
 import { SearchDialog } from "./search-dialog";
 
@@ -13,17 +13,17 @@ export function NavTools() {
       href: "/#" + id,
       kind: "Section",
     })),
-    ...projects
-      .filter(({ id }) => publishedWriteups.has(id))
-      .map(({ id, title, description, technologies }) => ({
+    ...publishedWriteups.map(
+      ({ project: { id, title, description, technologies } }) => ({
         title,
-        href: `/projects/${id}`,
+        href: projectPath(id),
         kind: "Project write-up",
         keywords: [description, ...technologies].join(" "),
-      })),
+      }),
+    ),
     ...publishedWriting.map(({ slug, title, type, summary }) => ({
       title,
-      href: "/writing/" + slug,
+      href: writingPath(slug),
       kind: type,
       keywords: summary,
     })),

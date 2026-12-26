@@ -1,15 +1,21 @@
+import { projects } from "./projects";
 import { testContent } from "./build";
 import Market from "./writeups/marikina-market-ticketing.mdx";
 import Agri from "./writeups/agri-agent.mdx";
 import Flood from "./writeups/flood-monitoring.mdx";
 import Enrollment from "./writeups/enrollment-system.mdx";
 
-export const publishedWriteups = new Map([
+const bodies = new Map([
   ["marikina-market-ticketing", Market],
   ["agri-agent", Agri],
   ["flood-monitoring", Flood],
 ]);
 
 if (testContent !== "partial") {
-  publishedWriteups.set("enrollment-system", Enrollment);
+  bodies.set("enrollment-system", Enrollment);
 }
+
+export const publishedWriteups = projects.flatMap((project) => {
+  const Body = bodies.get(project.id);
+  return Body ? [{ project, Body }] : [];
+});

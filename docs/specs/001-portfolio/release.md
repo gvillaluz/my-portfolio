@@ -1,6 +1,22 @@
 # Production readiness for #15
 
-## Local evidence, 2026-12-26
+## Review verification, 2026-12-26 to 2026-12-27
+
+Ran `npm ci` and production Chromium journeys with `npm test -- --workers=2`, `TEST_PORT=3216` and `SITE_URL=https://portfolio.example.org`. Type checking passed with `npm run typecheck`. Skips apply to other content modes.
+
+| TEST_CONTENT | Passed | Skipped | Failed |
+| --- | ---: | ---: | ---: |
+| Unset (public) | 36 | 9 | 0 |
+| full | 41 | 4 | 0 |
+| partial | 36 | 9 | 0 |
+
+The partial server initially exceeded the 180-second startup limit. The successful retry used a temporary Playwright config with longer startup, test and assertion timeouts (900, 120 and 20 seconds respectively). Repository defaults are unchanged.
+
+The new appearance journey reproduced the reset on Agri Agent before the fix. Dark mode now survives navigation and reload, and selecting System restores device colors on return. With storage blocked, controls still work for the current page. Reduced motion skips the search fade.
+
+The public sitemap matched Home and the rendered project and writing links. A separate local trial with temporary profile, résumé, contact, Beyond Coding and writing data exposed eight assumptions about missing content. The revised subset passed 13 checks with 4 skips. The temporary data was removed before the release runs.
+
+## Earlier local evidence, 2026-12-26
 
 Ran `npm ci`, then `npm test -- --workers=2` with `TEST_PORT=3215` and `SITE_URL=https://portfolio.example.org`. Each run built and served Next.js in production mode. Skips are for other content modes. Type checking passed with `npm run typecheck`.
 
@@ -18,6 +34,8 @@ Ran `npm ci`, then `npm test -- --workers=2` with `TEST_PORT=3215` and `SITE_URL
 - A separate regular production build used only `VERCEL_PROJECT_PRODUCTION_URL=kian-test.vercel.app` for the origin. Even with `TEST_CONTENT=full`, Home and Agri Agent omitted test materials. Chromium confirmed canonical URLs and intercepted Plausible pageviews for those pages, with no events for a draft or unknown email-shaped path. An initial HTTPS interception pattern missed requests, so synthetic pageviews may have reached the provider before the corrected run.
 
 ## Before publication
+
+**Owner confirmation required for #6.** Kian must identify his personal contribution and the team's work for each project before publication. This distinction remains unverified. No individual ownership claims were added in this review.
 
 Kian should confirm project descriptions, his contribution versus team work, sources, any deployment or outcome claims, stack, artwork rights and screenshots. Supply or approve the portrait, location and timezone, availability, GitHub and LinkedIn destinations, inquiry email and résumé PDF including its name and contents. Confirm employment, education, certifications, personal details and writing before adding them. The public build currently omits the optional test materials, including contact, résumé and writing.
 

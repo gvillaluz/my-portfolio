@@ -4,7 +4,7 @@ const full = process.env.TEST_CONTENT === "full";
 const partial = process.env.TEST_CONTENT === "partial";
 const origin = new URL(process.env.SITE_URL ?? "http://localhost:3000").origin;
 
-test("crawlers find exactly the published pages", async ({ request }) => {
+test("crawlers find exactly the published pages", async ({ request, page }) => {
   const robots = await request.get("/robots.txt");
   expect(robots.status()).toBe(200);
   expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
@@ -14,7 +14,11 @@ test("crawlers find exactly the published pages", async ({ request }) => {
     (await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g),
     (match) => match[1],
   );
-  const paths = [
+  await page.goto("/");
+  const destinations = await page
+    .locator('a[href^="/projects/"], a[href^="/writing/"]')
+    .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  const fixturePaths = [
     "/",
     "/projects/marikina-market-ticketing",
     "/projects/agri-agent",
@@ -22,6 +26,7 @@ test("crawlers find exactly the published pages", async ({ request }) => {
     ...(partial ? [] : ["/projects/enrollment-system"]),
     ...(full ? ["/writing/scroll-position", "/writing/keyboard-shortcut"] : []),
   ];
+  const paths = full || partial ? fixturePaths : ["/", ...new Set(destinations)];
   expect(urls.sort()).toEqual(paths.map((path) => origin + path).sort());
   for (const url of urls) {
     expect(

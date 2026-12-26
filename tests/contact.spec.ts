@@ -20,7 +20,7 @@ test("clients can compare freelance services", async ({ page }) => {
 });
 
 test("missing contact data hides the destination and its actions", async ({ page }) => {
-  test.skip(full);
+  test.skip(process.env.TEST_CONTENT !== "partial");
   await page.goto("/");
   await expect(page.getByRole("region", { name: "Contact" })).toHaveCount(0);
   await expect(
@@ -31,16 +31,23 @@ test("missing contact data hides the destination and its actions", async ({ page
 });
 
 test("clients can reach the quotation email from both entry points", async ({ page }) => {
-  test.skip(!full);
+  test.skip(process.env.TEST_CONTENT === "partial");
   await page.goto("/");
   const contact = page.getByRole("region", { name: "Contact" });
+  if (!full && !(await contact.count())) {
+    await expect(page.getByRole("link", { name: /^(Contact|Let’s Talk|Discuss a Project)$/ })).toHaveCount(0);
+    return;
+  }
+  const email = contact.getByRole("link");
+  const destination = full ? address : await email.innerText();
+  expect(destination).toMatch(/^\S+@\S+\.\S+$/);
   for (const name of ["Let’s Talk", "Discuss a Project"]) {
     await page.getByRole("link", { name, exact: true }).click();
     await expect(contact).toBeFocused();
     await expect(contact.getByText(/custom quote/i)).toBeVisible();
-    await expect(contact.getByRole("link", { name: address })).toHaveAttribute(
+    await expect(contact.getByRole("link", { name: destination })).toHaveAttribute(
       "href",
-      "mailto:" + address,
+      "mailto:" + destination,
     );
     await page.goto("/");
   }

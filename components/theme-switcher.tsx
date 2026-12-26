@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import { Monitor, Moon, Sun } from "lucide-react";
 
 const choices = [
@@ -7,6 +10,26 @@ const choices = [
 ];
 
 export function ThemeSwitcher() {
+  const [appearance, setAppearance] = useState("system");
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("appearance");
+      if (saved === "light" || saved === "dark") setAppearance(saved);
+    } catch {
+      // Keep the device theme when storage is unavailable.
+    }
+  }, []);
+
+  function select(value: string) {
+    setAppearance(value);
+    try {
+      localStorage.setItem("appearance", value);
+    } catch {
+      // The selection still works on this page.
+    }
+  }
+
   return (
     <fieldset className="flex shrink-0 rounded-full border bg-muted p-1">
       <legend className="sr-only">Appearance</legend>
@@ -21,7 +44,8 @@ export function ThemeSwitcher() {
             name="appearance"
             value={label.toLowerCase()}
             aria-label={label}
-            defaultChecked={label === "System"}
+            checked={appearance === label.toLowerCase()}
+            onChange={(event) => select(event.target.value)}
             className="peer absolute inset-0 cursor-pointer appearance-none rounded-full checked:bg-foreground focus-visible:outline-offset-2 forced-colors:checked:border-2"
           />
           <Icon

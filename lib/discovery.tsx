@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { profile } from "@/content/profile";
-import { projects, type Project } from "@/content/projects";
+import { projectPath, writingPath } from "./paths";
+import type { Project } from "@/content/projects";
 import { publishedWriting, type Writing } from "@/content/writing";
 import { publishedWriteups } from "@/content/writeups";
 import { origin } from "./origin";
@@ -16,7 +17,7 @@ export const home = {
 
 export function projectPage(project: Project) {
   return {
-    path: `/projects/${project.id}`,
+    path: projectPath(project.id),
     heading: project.title,
     title: `${project.title} — ${profile.name}`,
     description: project.description,
@@ -27,7 +28,7 @@ export function projectPage(project: Project) {
 
 export function writingPage(piece: Writing) {
   return {
-    path: `/writing/${piece.slug}`,
+    path: writingPath(piece.slug),
     heading: piece.title,
     title: piece.title,
     description: piece.summary,
@@ -39,7 +40,7 @@ export function writingPage(piece: Writing) {
 
 export const publicPages = [
   home,
-  ...projects.filter(({ id }) => publishedWriteups.has(id)).map(projectPage),
+  ...publishedWriteups.map(({ project }) => projectPage(project)),
   ...publishedWriting.map(writingPage),
 ];
 

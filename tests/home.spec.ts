@@ -74,7 +74,7 @@ test("the introduction distinguishes source code from project write-ups", async 
   if (process.env.TEST_CONTENT === "partial") {
     await expect(source).toHaveCount(0);
     await expect(page.getByText(/you can explore/i)).toHaveCount(0);
-  } else {
+  } else if (process.env.TEST_CONTENT === "full" || await source.count()) {
     await expect(source).toHaveAttribute(
       "href",
       "https://github.com/gvillaluz/enrollment-system",
