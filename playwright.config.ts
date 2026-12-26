@@ -12,7 +12,12 @@ export default defineConfig({
   use: { baseURL },
   webServer: {
     env: { PORTFOLIO_TEST_BUILD: "1" },
-    command: `npm run build && npm run start -- --hostname 127.0.0.1 --port ${port}`,
+    command: [
+      "npm run build",
+      process.env.TEST_CONTENT === "full" &&
+        `node -e "require('node:fs').cpSync('tests/fixtures/profile', '.next-test/static/profile', {recursive:true})"`,
+      `npm run start -- --hostname 127.0.0.1 --port ${port}`,
+    ].filter(Boolean).join(" && "),
     url: baseURL,
     timeout: 180_000,
   },
