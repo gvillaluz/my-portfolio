@@ -1,19 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fafafa;
-  --foreground: #181818;
-  --muted-foreground: #606060;
+  color-scheme: light dark;
+  --background: light-dark(#fafafa, #121212);
+  --foreground: light-dark(#181818, #f5f5f5);
+  --muted-foreground: light-dark(#606060, #aaa);
+}
+
+:root:has(input[name="appearance"][value="light"]:checked) {
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #121212;
-    --foreground: #f5f5f5;
-    --muted-foreground: #aaa;
-    color-scheme: dark;
-  }
+:root:has(input[name="appearance"][value="dark"]:checked) {
+  color-scheme: dark;
 }
 
 @theme inline {

@@ -1,8 +1,9 @@
 import { homeSections } from "@/components/home-sections";
+import { ThemeSwitcher } from "@/components/theme-switcher";
 
 export function SiteNav() {
   return (
-    <nav aria-label="Primary" className="flex items-center gap-6 border-b py-5">
+    <nav aria-label="Primary" className="flex items-center gap-3 border-b py-5 sm:gap-6">
       <a aria-label="Home" href="/" className="flex h-11 shrink-0 items-center">
         <svg aria-hidden viewBox="0 0 56 32" className="w-12 fill-current">
           <path d="M0 0h8v13L20 0h10L15 16l15 16H19L8 19v13H0z" />
@@ -20,6 +21,7 @@ export function SiteNav() {
           </a>
         ))}
       </div>
+      <ThemeSwitcher />
     </nav>
   );
 }
