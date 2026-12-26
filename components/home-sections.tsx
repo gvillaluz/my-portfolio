@@ -1,3 +1,5 @@
+import { BeyondCoding } from "./beyond-coding";
+import { beyondCodingGroups } from "@/content/beyond-coding";
 import { publishedWriting } from "@/content/writing";
 import { WritingList } from "./writing";
 import { historySections } from "./history";
@@ -58,6 +60,9 @@ export const homeSections: HomeSection[] = [
   { id: "about", label: "About", Content: About },
   { id: "projects", label: "Projects", Content: Projects },
   ...historySections,
+  ...(beyondCodingGroups.length
+    ? [{ id: "beyond-coding", label: "Beyond Coding", Content: BeyondCoding }]
+    : []),
   { id: "stack", label: "Stack", Content: Stack },
   { id: "services", label: "Services", Content: Services },
   ...(publishedWriting.length
