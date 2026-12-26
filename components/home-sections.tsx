@@ -24,6 +24,15 @@ function About() {
           </>
         )}
       </p>
+      {profile.resume && (
+        <a
+          className="mt-4 inline-block text-sm"
+          href={profile.resume}
+          download="Kian Gabriel V. Salaysay.pdf"
+        >
+          Download Résumé
+        </a>
+      )}
       <Engraving />
     </>
   );
