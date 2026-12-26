@@ -1,6 +1,7 @@
 import { historySections } from "./history";
 import { Engraving } from "./engraving";
 import { FeaturedProjects } from "./featured-projects";
+import { Stack } from "./stack";
 import type { ComponentType } from "react";
 import { profile } from "@/content/profile";
 
@@ -38,4 +39,5 @@ export const homeSections: HomeSection[] = [
   { id: "about", label: "About", Content: About },
   { id: "projects", label: "Projects", Content: FeaturedProjects },
   ...historySections,
+  { id: "stack", label: "Stack", Content: Stack },
 ];
