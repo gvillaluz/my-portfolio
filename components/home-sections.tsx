@@ -1,3 +1,5 @@
+import { BeyondCoding } from "./beyond-coding";
+import { beyondCodingGroups } from "@/content/beyond-coding";
 import { Engraving } from "./engraving";
 import type { ComponentType } from "react";
 import { profile } from "@/content/profile";
@@ -34,4 +36,7 @@ type HomeSection = { id: string; label: string; Content: ComponentType };
 // Add a section only when its published data is available.
 export const homeSections: HomeSection[] = [
   { id: "about", label: "About", Content: About },
+  ...(beyondCodingGroups.length
+    ? [{ id: "beyond-coding", label: "Beyond Coding", Content: BeyondCoding }]
+    : []),
 ];
