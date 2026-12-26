@@ -31,3 +31,9 @@ Remove-Item Env:TEST_CONTENT, Env:TEST_PORT
 Statically import each local `.mdx` file in `content/writing.ts` and add a record to `entries` in display order. Set `Body` to the imported component. Supply a title, summary, ISO date (YYYY-MM-DD), type (`Technical article` or `Learning note`) and unique URL-safe slug. Keep the slug stable once published at `/writing/<slug>`. Start body headings at level two. The shared MDX components also work with static imports for project write-ups.
 
 Set `published: false` until the piece is ready. Only published records appear in Writing and resolve at their URLs. The full Playwright build includes both writing types and a draft. The partial build contains only a draft.
+
+## Public URLs and sharing
+
+Set `SITE_URL` to the public origin (including https://) before building. On Vercel the default is the production domain from `VERCEL_PROJECT_PRODUCTION_URL`. Local builds fall back to `http://localhost:3000`. Rebuild after changing domains.
+
+Home, published project write-ups and published writing supply the sitemap and 1200 × 630 sharing images. Check both complete and incomplete content with `npm test -- tests/discovery.spec.ts --workers=1` using the test settings above.
