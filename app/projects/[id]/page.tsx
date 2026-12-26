@@ -1,3 +1,4 @@
+import { projectPage, metadataFor, StructuredData } from "@/lib/discovery";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { NavTools } from "@/components/nav-tools";
@@ -21,16 +22,14 @@ async function getWriteup({ params }: PageProps<"/projects/[id]">) {
 
 export async function generateMetadata(props: PageProps<"/projects/[id]">) {
   const { project } = await getWriteup(props);
-  return {
-    title: `${project.title} — ${profile.name}`,
-    description: project.description,
-  };
+  return metadataFor(projectPage(project));
 }
 
 export default async function ProjectPage(props: PageProps<"/projects/[id]">) {
   const { project, Body } = await getWriteup(props);
   return (
     <main className="mx-auto max-w-3xl px-6 pb-20 sm:px-10">
+      <StructuredData page={projectPage(project)} />
       <nav className="flex flex-wrap items-center justify-between gap-2 border-b py-5">
         <a
           href="/#projects"

@@ -1,0 +1,123 @@
+import { expect, test } from "@playwright/test";
+
+const full = process.env.TEST_CONTENT === "full";
+const partial = process.env.TEST_CONTENT === "partial";
+const origin = new URL(process.env.SITE_URL ?? "http://localhost:3000").origin;
+
+test("crawlers find exactly the published pages", async ({ request }) => {
+  const robots = await request.get("/robots.txt");
+  expect(robots.status()).toBe(200);
+  expect(await robots.text()).toContain(`Sitemap: ${origin}/sitemap.xml`);
+  const sitemap = await request.get("/sitemap.xml");
+  expect(sitemap.status()).toBe(200);
+  const urls = Array.from(
+    (await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g),
+    (match) => match[1],
+  );
+  const paths = [
+    "/",
+    "/projects/marikina-market-ticketing",
+    "/projects/agri-agent",
+    "/projects/flood-monitoring",
+    ...(partial ? [] : ["/projects/enrollment-system"]),
+    ...(full ? ["/writing/scroll-position", "/writing/keyboard-shortcut"] : []),
+  ];
+  expect(urls.sort()).toEqual(paths.map((path) => origin + path).sort());
+  for (const url of urls) {
+    expect(
+      (await request.get(new URL(url).pathname, { maxRedirects: 0 })).status(),
+    ).toBe(200);
+  }
+});
+
+test("shared pages identify their content and serve distinct preview images", async ({
+  page,
+  request,
+}) => {
+  const pages = [
+    [
+      "/",
+      "Kian Salaysay — Full-Stack Developer",
+      "I build web and mobile applications.",
+      "ProfilePage",
+    ],
+    [
+      "/projects/agri-agent",
+      "Agri Agent — Kian Salaysay",
+      "Group broilers, layers and ducks into batches and track changes in weight in a separate log for each batch.",
+      "Article",
+    ],
+    ...(full
+      ? [
+          [
+            "/writing/scroll-position",
+            "Testing scroll position",
+            "How to measure a long page.",
+            "TechArticle",
+            "2026-01-12",
+          ],
+          [
+            "/writing/keyboard-shortcut",
+            "A keyboard shortcut",
+            "Moving to the end of a page.",
+            "BlogPosting",
+            "2026-01-10",
+          ],
+        ]
+      : []),
+  ];
+  const images = new Set<string>();
+  for (const [path, title, description, type, date] of pages) {
+    await page.goto(path);
+    await expect(page).toHaveTitle(title);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+      "content",
+      description,
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      origin + path,
+    );
+    const og = (field: string) => page.locator(`meta[property="og:${field}"]`);
+    for (const [field, value] of Object.entries({
+      title,
+      description,
+      url: origin + path,
+    })) {
+      await expect(og(field)).toHaveAttribute("content", value);
+    }
+    const data = JSON.parse(
+      (await page
+        .locator('script[type="application/ld+json"]')
+        .textContent()) ?? "null",
+    );
+    expect(data).toMatchObject({
+      "@type": type,
+      url: origin + path,
+      description,
+    });
+    expect((path === "/" ? data.mainEntity : data.author).name).toBe(
+      "Kian Salaysay",
+    );
+    if (date) expect(data.datePublished).toBe(date);
+    const image = new URL((await og("image").getAttribute("content"))!);
+    expect(image.origin).toBe(origin);
+    const response = await request.get(image.pathname + image.search);
+    expect(response.headers()["content-type"]).toContain("image/png");
+    const png = await response.body();
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    images.add(png.toString("base64"));
+  }
+  expect(images.size).toBe(pages.length);
+});
+
+test("unpublished content has no share image", async ({ request }) => {
+  expect((await request.get("/share/writing-unfinished.png")).status()).toBe(
+    404,
+  );
+  if (partial) {
+    expect(
+      (await request.get("/share/projects-enrollment-system.png")).status(),
+    ).toBe(404);
+  }
+});

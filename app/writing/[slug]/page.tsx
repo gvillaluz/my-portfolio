@@ -1,3 +1,4 @@
+import { writingPage, metadataFor, StructuredData } from "@/lib/discovery";
 import { notFound } from "next/navigation";
 import { ReadingProgress } from "@/components/reading-progress";
 import { SiteNav } from "@/components/site-nav";
@@ -17,13 +18,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata(props: Props) {
   const piece = await getPiece(props);
-  return { title: piece.title, description: piece.summary };
+  return metadataFor(writingPage(piece));
 }
 
 export default async function WritingPage(props: Props) {
   const piece = await getPiece(props);
   return (
     <div className="mx-auto max-w-6xl px-6 sm:px-10 lg:px-16">
+      <StructuredData page={writingPage(piece)} />
       <ReadingProgress />
       <SiteNav />
       <main className="mx-auto max-w-2xl py-12 wrap-anywhere md:py-20">
