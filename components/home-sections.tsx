@@ -28,12 +28,12 @@ function About() {
         {profile.source && (
           <>
             {" "}
-            You can explore the code for the{" "}
+            You can explore the{" "}
             <a
-              className="text-foreground whitespace-nowrap"
+              className="text-foreground"
               href={profile.source}
             >
-              Enrollment System
+              Enrollment System source code
             </a>
             .
           </>

@@ -1,3 +1,4 @@
+import { tabTo } from "./keyboard";
 import { expect, test } from "@playwright/test";
 
 const full = process.env.TEST_CONTENT === "full";
@@ -48,8 +49,14 @@ test("clients can reach the quotation email from both entry points", async ({ pa
 test("copying the quotation email announces success", async ({ page, context }) => {
   test.skip(!full);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await page.goto("/#contact");
-  await page.getByRole("button", { name: "Copy email" }).click();
+  await page.goto("/");
+  await tabTo(page.getByRole("link", { name: "Services", exact: true }));
+  await page.keyboard.press("Enter");
+  await tabTo(page.getByRole("link", { name: "Discuss a Project" }));
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("region", { name: "Contact" })).toBeFocused();
+  await tabTo(page.getByRole("button", { name: "Copy email" }));
+  await page.keyboard.press("Space");
   await expect(page.getByRole("region", { name: "Contact" }).getByRole("status"))
     .toHaveText("Email copied.");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(address);

@@ -1,3 +1,4 @@
+import { tabTo } from "./keyboard";
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
@@ -53,15 +54,18 @@ test("recruiters can preview and download the same supplied résumé", async ({ 
   }
 
   await expect(view).toBeVisible();
+  await tabTo(download);
   const pending = page.waitForEvent("download");
-  await download.click();
+  await page.keyboard.press("Enter");
   const file = await pending;
   expect(file.suggestedFilename()).toBe("Kian Gabriel V. Salaysay.pdf");
   const bytes = await readFile(await file.path());
   expect(bytes.toString("ascii")).toMatch(/^%PDF-[\s\S]+Kian Gabriel V\. Salaysay[\s\S]+%%EOF/);
 
+  await page.goto("/");
+  await tabTo(view);
   const preview = page.waitForResponse(file.url());
-  await view.click();
+  await page.keyboard.press("Enter");
   const response = await preview;
   expect(response.ok()).toBe(true);
   expect(response.headers()["content-type"]).toContain("application/pdf");

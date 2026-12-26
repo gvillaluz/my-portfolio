@@ -26,9 +26,9 @@ export default async function WritingPage(props: Props) {
   return (
     <div className="mx-auto max-w-6xl px-6 sm:px-10 lg:px-16">
       <StructuredData page={writingPage(piece)} />
-      <ReadingProgress />
       <SiteNav />
       <main className="mx-auto max-w-2xl py-12 wrap-anywhere md:py-20">
+        <ReadingProgress />
         <article>
           <WritingDetails piece={piece} />
           <h1 className="mt-4 text-4xl font-medium tracking-tight sm:text-5xl">

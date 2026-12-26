@@ -1,3 +1,4 @@
+import { tabTo } from "./keyboard";
 import { expect, test } from "@playwright/test";
 
 const full = process.env.TEST_CONTENT === "full";
@@ -5,7 +6,8 @@ const full = process.env.TEST_CONTENT === "full";
 test("readers can browse and reload published writing", async ({ page }) => {
   test.skip(!full);
   await page.goto("/");
-  await page.getByRole("link", { name: "Writing", exact: true }).click();
+  await tabTo(page.getByRole("link", { name: "Writing", exact: true }));
+  await page.keyboard.press("Enter");
   const writing = page.getByRole("region", { name: "Writing" });
   for (const piece of [
     {
@@ -29,7 +31,8 @@ test("readers can browse and reload published writing", async ({ page }) => {
     await expect(item).toContainText(piece.type);
     await expect(item).toContainText(piece.summary);
     await expect(item).toContainText(piece.date);
-    await item.getByRole("link", { name: piece.title }).click();
+    await tabTo(item.getByRole("link", { name: piece.title }));
+    await page.keyboard.press("Enter");
     await expect(page).toHaveURL("/writing/" + piece.slug);
     await expect(page.getByRole("article")).toContainText(piece.body);
     await page.reload();
@@ -38,7 +41,8 @@ test("readers can browse and reload published writing", async ({ page }) => {
     for (const value of [piece.type, piece.summary, piece.date, piece.body]) {
       await expect(article).toContainText(value);
     }
-    await page.getByRole("link", { name: "Writing", exact: true }).click();
+    await tabTo(page.getByRole("link", { name: "Writing", exact: true }));
+    await page.keyboard.press("Enter");
   }
 });
 
@@ -58,7 +62,9 @@ test("reading progress tracks a long article and hides for a short note", async 
   test.skip(!full);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/writing/scroll-position");
-  const progress = page.getByRole("progressbar", { name: "Reading progress" });
+  const progress = page
+    .getByRole("main")
+    .getByRole("progressbar", { name: "Reading progress" });
   await expect(progress).toBeVisible();
   await expect(progress).toHaveJSProperty("value", 0);
   await page.keyboard.press("PageDown");

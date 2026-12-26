@@ -1,14 +1,26 @@
 import { expect, test } from "@playwright/test";
+import { tabTo } from "./keyboard";
 
 test("keyboard search opens a project and restores focus on dismissal", async ({
   page,
 }) => {
   await page.goto("/");
   const home = page.getByRole("link", { name: "Home", exact: true });
-  await home.focus();
+  const trigger = page.getByRole("button", { name: "Search portfolio" });
+  await expect(trigger).toBeEnabled();
+  await tabTo(home);
   await page.keyboard.press("Control+k");
   const search = page.getByRole("combobox", { name: "Search portfolio" });
   await expect(search).toBeFocused();
+  for (const colorScheme of ["light", "dark"] as const) {
+    await page.emulateMedia({ colorScheme });
+    const hint = await search.evaluate(
+      (input) => getComputedStyle(input, "::placeholder").color,
+    );
+    expect(hint).toBe(
+      colorScheme === "light" ? "rgb(96, 96, 96)" : "rgb(170, 170, 170)",
+    );
+  }
   await search.press("Escape");
   await expect(home).toBeFocused();
 
@@ -23,6 +35,7 @@ test("keyboard search opens a project and restores focus on dismissal", async ({
   await search.press("Enter");
   await expect(page).toHaveURL("/projects/agri-agent");
   if (process.env.TEST_CONTENT === "full") {
+    await expect(trigger).toBeEnabled();
     await page.keyboard.press("Control+k");
     await search.fill("technical article");
     await search.press("Enter");

@@ -32,28 +32,26 @@ export function ProfileSidebar() {
           {profile.timeZone && <LocalTime timeZone={profile.timeZone} />}
         </p>
       )}
-      <ContactLink>Let’s Talk</ContactLink>{" "}
-      {profile.resume && (
-        <Button asChild className="mt-6 w-full">
-          <a href={profile.resume}>View Résumé</a>
-        </Button>
-      )}
-      <Button
-        asChild
-        variant={profile.resume ? "outline" : "default"}
-        className={profile.resume ? "mt-2 w-full" : "mt-6"}
-      >
-        <a href={profile.github}>
-          GitHub <ArrowUpRight aria-hidden size={17} />
-        </a>
-      </Button>
-      {profile.linkedin && (
-        <Button asChild variant="outline" className="mt-2 w-full">
-          <a href={profile.linkedin}>
-            LinkedIn <ArrowUpRight aria-hidden size={17} />
+      <div className="mt-6 grid gap-2">
+        <ContactLink>Let’s Talk</ContactLink>
+        {profile.resume && (
+          <Button asChild>
+            <a href={profile.resume}>View Résumé</a>
+          </Button>
+        )}
+        <Button asChild variant={profile.resume ? "outline" : "default"}>
+          <a href={profile.github}>
+            GitHub <ArrowUpRight aria-hidden size={17} />
           </a>
         </Button>
-      )}
+        {profile.linkedin && (
+          <Button asChild variant="outline">
+            <a href={profile.linkedin}>
+              LinkedIn <ArrowUpRight aria-hidden size={17} />
+            </a>
+          </Button>
+        )}
+      </div>
     </header>
   );
 }

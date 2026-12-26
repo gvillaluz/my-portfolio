@@ -65,15 +65,15 @@ for (const width of [320, 1280]) {
   });
 }
 
-test("only published work has a source link", async ({ page }) => {
+test("the introduction distinguishes source code from project write-ups", async ({ page }) => {
   await page.goto("/");
   const source = page.getByRole("link", {
-    name: "Enrollment System",
+    name: "Enrollment System source code",
     exact: true,
   });
   if (process.env.TEST_CONTENT === "partial") {
     await expect(source).toHaveCount(0);
-    await expect(page.getByText(/explore the code/i)).toHaveCount(0);
+    await expect(page.getByText(/you can explore/i)).toHaveCount(0);
   } else {
     await expect(source).toHaveAttribute(
       "href",

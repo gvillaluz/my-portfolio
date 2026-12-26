@@ -13,6 +13,7 @@ type Destination = {
 export function SearchDialog({ items }: { items: Destination[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const [ready, setReady] = useState(false);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const terms = query.trim().toLowerCase().split(/\s+/);
@@ -42,6 +43,7 @@ export function SearchDialog({ items }: { items: Destination[] }) {
       }
     }
     document.addEventListener("keydown", shortcut);
+    setReady(true);
     return () => document.removeEventListener("keydown", shortcut);
   }, []);
 
@@ -55,6 +57,7 @@ export function SearchDialog({ items }: { items: Destination[] }) {
       <button
         type="button"
         aria-label="Search portfolio"
+        disabled={!ready}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+k Meta+k"
         title="Search portfolio (Ctrl or ⌘ K)"
@@ -83,7 +86,7 @@ export function SearchDialog({ items }: { items: Destination[] }) {
               results.length ? `result-${active}` : undefined
             }
             placeholder="Search portfolio"
-            className="h-11 min-w-0 flex-1 rounded px-1"
+            className="h-11 min-w-0 flex-1 rounded px-1 placeholder:text-muted-foreground"
             value={query}
             onChange={(event) => updateQuery(event.target.value)}
             onKeyDown={(event) => {

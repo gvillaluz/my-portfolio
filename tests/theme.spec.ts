@@ -6,7 +6,9 @@ test("keyboard users can override the device theme and return to System", async 
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   const appearance = page.getByRole("group", { name: "Appearance" });
-  const github = page.getByRole("link", { name: /GitHub/i });
+  const github = page.getByRole("link", { name: "GitHub", exact: true });
+  const full = process.env.TEST_CONTENT === "full";
+  const primary = full ? page.getByRole("link", { name: "View Résumé" }) : github;
   const light = ["rgb(250, 250, 250)", "rgb(24, 24, 24)"] as const;
   const dark = ["rgb(18, 18, 18)", "rgb(245, 245, 245)"] as const;
 
@@ -25,8 +27,12 @@ test("keyboard users can override the device theme and return to System", async 
       "color",
       foreground,
     );
-    await expect(github).toHaveCSS("background-color", foreground);
-    await expect(github).toHaveCSS("color", background);
+    await expect(primary).toHaveCSS("background-color", foreground);
+    await expect(primary).toHaveCSS("color", background);
+    if (full) {
+      await expect(github).toHaveCSS("color", foreground);
+      await expect(github).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+    }
   }
 
   await expect(appearance).toBeVisible();
@@ -47,4 +53,23 @@ test("keyboard users can override the device theme and return to System", async 
   await checkTheme("System", light);
   await page.emulateMedia({ colorScheme: "dark" });
   await checkTheme("System", dark);
+});
+
+test("reduced motion keeps profile and filter interactions immediate", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const github = page.getByRole("link", { name: "GitHub", exact: true });
+  const filters = page.getByRole("button", { name: "Filter by technology" });
+  for (const control of [github, filters]) {
+    await control.hover();
+    await expect(control).toHaveCSS("transition-duration", "0s");
+    await expect(control).toHaveCSS("animation-name", "none");
+    await expect(control).toHaveCSS("transform", "none");
+  }
+  await filters.click();
+  await expect(
+    page.getByRole("button", { name: "Flutter", exact: true }),
+  ).toBeVisible();
 });

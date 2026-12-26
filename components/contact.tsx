@@ -5,7 +5,7 @@ import { Button } from "./ui/button";
 export function ContactLink({ children }: { children: string }) {
   if (!email) return null;
   return (
-    <Button asChild className="mt-6">
+    <Button asChild>
       <a href="#contact">{children}</a>
     </Button>
   );

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { tabTo } from "./keyboard";
 
 const titles = [
   "Marikina Market Ticketing",
@@ -44,13 +45,23 @@ for (const touch of [false, true]) {
     test("combine technologies and clear empty results without reloading", async ({
       page,
     }) => {
-      await page.goto("/#projects");
+      await page.goto("/");
+      const link = page.getByRole("link", { name: "Projects", exact: true });
+      if (touch) await link.tap();
+      else {
+        await tabTo(link);
+        await page.keyboard.press("Enter");
+      }
       const projects = page.getByRole("region", { name: "Projects" });
+      await expect(projects).toBeFocused();
       const headings = projects.getByRole("heading", { level: 3 });
-      const activate = async (name: string) => {
+      const activate = async (name: string, key?: "Tab" | "Shift+Tab") => {
         const button = projects.getByRole("button", { name, exact: true });
         if (touch) await button.tap();
-        else await button.press("Enter");
+        else {
+          await tabTo(button, key);
+          await page.keyboard.press("Enter");
+        }
       };
       const loaded = await page.evaluate(() => performance.timeOrigin);
       await activate("Filter by technology");
@@ -61,7 +72,7 @@ for (const touch of [false, true]) {
       ]);
       await activate("Python");
       await expect(headings).toHaveText(["Agri Agent"]);
-      await activate("Java");
+      await activate("Java", "Shift+Tab");
       await expect(headings).toHaveCount(0);
       await expect(projects.getByRole("status")).toContainText(
         "No projects match",
@@ -70,6 +81,9 @@ for (const touch of [false, true]) {
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(page.viewportSize()!.width);
       await activate("Clear filters");
+      await expect(
+        projects.getByRole("button", { name: "Filter by technology" }),
+      ).toBeFocused();
       await expect(headings).toHaveText(titles);
       expect(await page.evaluate(() => performance.timeOrigin)).toBe(loaded);
     });
