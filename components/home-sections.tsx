@@ -11,6 +11,11 @@ import { Contact } from "./contact";
 import { email } from "@/content/contact";
 import type { ComponentType } from "react";
 import { profile } from "@/content/profile";
+import { publishedWriteups } from "@/content/writeups";
+
+function Projects() {
+  return <FeaturedProjects writeupIds={[...publishedWriteups.keys()]} />;
+}
 
 function About() {
   return (
@@ -53,7 +58,7 @@ type HomeSection = { id: string; label: string; Content: ComponentType };
 // Add a section only when its published data is available.
 export const homeSections: HomeSection[] = [
   { id: "about", label: "About", Content: About },
-  { id: "projects", label: "Projects", Content: FeaturedProjects },
+  { id: "projects", label: "Projects", Content: Projects },
   ...historySections,
   ...(beyondCodingGroups.length
     ? [{ id: "beyond-coding", label: "Beyond Coding", Content: BeyondCoding }]

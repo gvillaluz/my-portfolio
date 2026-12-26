@@ -1,0 +1,11 @@
+During senior high school enrollment, staff register Grade 11 and Grade 12 students and check their documents. Administrators then face a different problem. How many sections should they create when the number of students doesn’t divide evenly?
+
+## The last few students
+
+The batch assignment service uses a target section size. It rejects zero and negative values, then uses the remainder to decide whether to open another section.
+
+Consider a single group with a target of 30 students per section. With **69 students**, two groups of 30 leave nine students over. The service keeps two sections. With **70 students**, the remainder reaches ten and the service creates a third section.
+
+## What the target means
+
+In the first example, two sections must accommodate all 69 students. At least one section will exceed 30. The [sectioning rule](https://github.com/gvillaluz/enrollment-system/blob/b6f3dab720ff712f4cef0cf3d71d3aa4b1184d05/src/main/java/com/enrollmentsystem/services/BatchSectioningService.java) treats the target as a guide for forming groups, so administrators can’t rely on it to enforce a room capacity.
