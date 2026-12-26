@@ -1,5 +1,5 @@
 import { homeSections } from "@/components/home-sections";
-import { ThemeSwitcher } from "@/components/theme-switcher";
+import { NavTools } from "@/components/nav-tools";
 
 export function SiteNav() {
   return (
@@ -21,7 +21,7 @@ export function SiteNav() {
           </a>
         ))}
       </div>
-      <ThemeSwitcher />
+      <NavTools />
     </nav>
   );
 }

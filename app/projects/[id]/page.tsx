@@ -1,6 +1,6 @@
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
-import { ThemeSwitcher } from "@/components/theme-switcher";
+import { NavTools } from "@/components/nav-tools";
 import { projects } from "@/content/projects";
 import { publishedWriteups } from "@/content/writeups";
 import { profile } from "@/content/profile";
@@ -38,7 +38,7 @@ export default async function ProjectPage(props: PageProps<"/projects/[id]">) {
         >
           <ArrowLeft aria-hidden size={16} /> Back to projects
         </a>
-        <ThemeSwitcher />
+        <NavTools />
       </nav>
       <article className="pt-12 sm:pt-20">
         <header className="mb-9">
