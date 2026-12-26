@@ -1,0 +1,37 @@
+import { Engraving } from "./engraving";
+import type { ComponentType } from "react";
+import { profile } from "@/content/profile";
+
+function About() {
+  return (
+    <>
+      <h2 className="text-[clamp(2.25rem,5vw,4.25rem)] leading-[1.04] font-medium tracking-[-0.06em] text-balance">
+        {profile.introduction}
+      </h2>
+      <p className="mt-6 max-w-lg text-lg text-pretty leading-relaxed tracking-tight text-muted-foreground">
+        My work spans market ticketing, flood monitoring and student enrollment.
+        {profile.source && (
+          <>
+            {" "}
+            You can explore the code for the{" "}
+            <a
+              className="text-foreground whitespace-nowrap"
+              href={profile.source}
+            >
+              Enrollment System
+            </a>
+            .
+          </>
+        )}
+      </p>
+      <Engraving />
+    </>
+  );
+}
+
+type HomeSection = { id: string; label: string; Content: ComponentType };
+
+// Add a section only when its published data is available.
+export const homeSections: HomeSection[] = [
+  { id: "about", label: "About", Content: About },
+];
