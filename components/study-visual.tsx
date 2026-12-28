@@ -87,7 +87,9 @@ export function StudyVisual({ id }: { id: string }) {
           <Image
             {...image}
             sizes={
-              device === "phone" ? "26vw" : "(max-width: 768px) 80vw, 640px"
+              device === "phone"
+                ? "(min-width: 768px) min(11vw, 142px), 22vw"
+                : "(min-width: 768px) min(35vw, 480px), 68vw"
             }
           />
         </div>

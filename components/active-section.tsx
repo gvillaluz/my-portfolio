@@ -7,6 +7,7 @@ export function ActiveSection() {
         'nav[aria-label="Primary"] a[href^="/#"]',
       ),
     );
+    let current: HTMLAnchorElement | undefined;
     function mark() {
       const active =
         links
@@ -18,9 +19,10 @@ export function ActiveSection() {
               innerHeight * 0.4,
           )
           .pop() ?? links[0];
-      for (const link of links)
-        if (link === active) link.setAttribute("aria-current", "location");
-        else link.removeAttribute("aria-current");
+      if (current === active) return;
+      current?.removeAttribute("aria-current");
+      active?.setAttribute("aria-current", "location");
+      current = active;
     }
     mark();
     window.addEventListener("scroll", mark, { passive: true });
