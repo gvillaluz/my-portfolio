@@ -12,7 +12,7 @@ export function SiteNav({ section }: { section?: "projects" | "certifications" |
       <div className="site-content relative flex items-center gap-1.5 py-2 xl:gap-4 xl:py-3">
         <a
           href="/"
-          className="mr-auto flex h-11 xl:mr-0 shrink-0 items-center no-underline"
+          className="nav-link mr-auto flex h-11 xl:mr-0 shrink-0 items-center no-underline"
         >
           <span className="font-semibold tracking-tight max-[410px]:text-sm max-[360px]:text-xs">
             Kian Salaysay<span className="sr-only"> Home</span>
@@ -24,9 +24,9 @@ export function SiteNav({ section }: { section?: "projects" | "certifications" |
               key={id}
               href={`/#${id}`}
               aria-current={section === id ? "location" : undefined}
-              className="py-3 no-underline hover:underline"
+              className="nav-link py-3 no-underline"
             >
-              {label}
+              <span>{label}</span>
             </a>
           ))}
         </SectionMenu>

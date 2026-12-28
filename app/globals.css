@@ -1,5 +1,21 @@
 @import "tailwindcss";
 
+@property --background {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fafafa;
+}
+@property --foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #181818;
+}
+@property --muted-foreground {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #606060;
+}
+
 :root {
   color-scheme: light dark;
   --background: light-dark(#fafafa, #121212);
@@ -212,7 +228,6 @@ html:has(nav[aria-label="Primary"]) {
   html {
     scroll-behavior: smooth;
   }
-  body,
   .portrait img,
   .study :is(h2, h3),
   .mockup > div,
@@ -250,8 +265,46 @@ html:has(nav[aria-label="Primary"]) {
   }
 }
 
-nav a[aria-current="location"] {
-  box-shadow: inset 0 -2px currentColor;
+.nav-link > span {
+  position: relative;
+}
+.nav-link > span::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -6px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.nav-link:is([aria-current], :focus-visible) > span::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) {
+  .nav-link:hover > span::after {
+    transform: scaleX(1);
+  }
+  .nav-link:hover:not([aria-current]) > span::after {
+    opacity: 0.55;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    transition: --background 220ms ease-out, --foreground 220ms ease-out,
+      --muted-foreground 220ms ease-out;
+  }
+  .nav-link > span::after {
+    transition: transform 180ms ease-out, opacity 180ms ease-out;
+  }
+  .theme-toggle svg,
+  input[name="appearance"]:checked + svg {
+    animation: theme-icon 240ms ease-out;
+  }
+  @keyframes theme-icon {
+    from { transform: rotate(-30deg) scale(0.7); }
+    to { transform: rotate(0) scale(1); }
+  }
 }
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
