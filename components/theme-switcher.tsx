@@ -40,7 +40,7 @@ export function ThemeSwitcher() {
     <>
       <button
         type="button"
-        className="grid size-11 place-items-center rounded-full border sm:hidden"
+        className="theme-toggle grid size-11 cursor-pointer place-items-center rounded-full border hover:bg-muted motion-safe:transition-colors sm:hidden"
         aria-label={`Appearance: ${choices[current].label}. Switch to ${next.label}`}
         onClick={() => select(next.label.toLowerCase())}
       >
@@ -61,12 +61,12 @@ export function ThemeSwitcher() {
               aria-label={label}
               checked={appearance === label.toLowerCase()}
               onChange={(event) => select(event.target.value)}
-              className="peer absolute inset-0 cursor-pointer appearance-none rounded-full checked:bg-foreground focus-visible:outline-offset-2 forced-colors:checked:border-2"
+              className="peer absolute inset-0 cursor-pointer appearance-none rounded-full checked:bg-foreground focus-visible:outline-offset-2 forced-colors:checked:border-2 motion-safe:transition-colors"
             />
             <Icon
               aria-hidden
               size={17}
-              className="pointer-events-none relative text-muted-foreground peer-hover:peer-not-checked:text-foreground peer-checked:text-background"
+              className="pointer-events-none relative text-muted-foreground peer-hover:peer-not-checked:text-foreground peer-checked:text-background motion-safe:transition-[color,scale] motion-safe:peer-hover:scale-110"
             />
           </label>
         ))}

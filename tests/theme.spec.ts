@@ -1,5 +1,30 @@
 import { expect, test } from "@playwright/test";
 
+test("navbar hover keeps one active underline and respects reduced motion", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/projects");
+  const current = page.locator("#section-links [aria-current]");
+  const other = page.locator("#section-links a:not([aria-current])").first();
+  await current.hover();
+  await expect(current).toHaveCSS("text-decoration-line", "none");
+  const label = other.locator("span");
+  const line = () => label.evaluate(el => getComputedStyle(el, "::after").transform);
+  const resting = await line();
+  await other.hover();
+  await expect.poll(line).not.toBe(resting);
+  await expect(current).toHaveAttribute("aria-current", "location");
+  for (const reducedMotion of ["no-preference", "reduce"] as const) {
+    await page.emulateMedia({ reducedMotion });
+    const durations = await label.evaluate(el => [
+      getComputedStyle(el, "::after").transitionDuration,
+      getComputedStyle(document.documentElement).transitionDuration,
+    ]);
+    for (const duration of durations) {
+      expect(parseFloat(duration) > 0).toBe(reducedMotion === "no-preference");
+    }
+  }
+});
+
 test("keyboard users can override the device theme and return to System", async ({
   page,
 }) => {

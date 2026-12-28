@@ -39,7 +39,7 @@ export function SectionMenu({ children }: { children: ReactNode }) {
         aria-expanded={open}
         aria-controls="section-links"
         onClick={() => setOpen(!open)}
-        className="grid size-11 place-items-center rounded-full border xl:hidden"
+        className="grid size-11 cursor-pointer place-items-center rounded-full border hover:bg-muted motion-safe:transition-colors xl:hidden"
       >
         {open ? <X aria-hidden size={19} /> : <Menu aria-hidden size={19} />}
       </button>
