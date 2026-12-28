@@ -1,0 +1,50 @@
+## What’s happening at the river?
+
+A resident checking the river during heavy rain wants to know how high the water is and whether it might rise. Those questions need two different kinds of information.
+
+I put the latest measurement in **Current Status** and the estimate for the next hour in **AI Prediction**. Keeping them in separate panels makes it easier to tell which number came from a reading and which came from the model.
+
+## Finding help nearby
+
+The Safety screen brings evacuation centers and emergency hotlines together. When the phone provides a location, the app sorts centers by distance and shows up to five nearby options. Residents can open directions or start a call from the directory.
+
+I also built a local cache for the directory. If the phone loses its connection after a successful download, the app can still display saved entries. Those entries can become outdated.
+
+## What I built
+
+I developed the mobile app in React Native and Expo, built the FastAPI backend and trained a TensorFlow model to estimate river level one hour ahead. I tested it with real river readings. My teammates handled the academic documentation.
+
+<div className="divide-y border-y">
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">How readings reach the home screen</summary>
+    <div className="mt-4 space-y-4">
+      <p>The <a href="https://github.com/gvillaluz/flood-monitoring-app/blob/6b8f84a801bce844cdf08eba96b46a30fc7decfe/backend/app/crud/flood_records.py">SQLAlchemy query</a> returns up to seven readings, newest first. The <a href="https://github.com/gvillaluz/flood-monitoring-app/blob/6b8f84a801bce844cdf08eba96b46a30fc7decfe/flood-monitoring/src/screens/Home/components/CurrentStatus/CurrentStatus.tsx">status panel</a> uses the first record and switches to a neutral color if the water level is missing.</p>
+      <p>The model needs a longer history. A second query retrieves up to 72 records. The backend sorts them from oldest to newest for the model, then saves the forecast alongside the observation it was based on.</p>
+    </div>
+  </details>
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">How I modeled the next hour</summary>
+    <div className="mt-4 space-y-4">
+      <p>I trained a long short-term memory (LSTM) network in Keras to use a sequence of observations. Each observation has eight inputs.</p>
+      <ul className="list-disc space-y-1 pl-6">
+        <li>River level and its change since the previous reading</li>
+        <li>Rainfall at two stations and a three-hour total for each</li>
+        <li>River levels from one and three hours earlier</li>
+      </ul>
+      <p>The <a href="https://github.com/gvillaluz/flood-monitoring-app/blob/6b8f84a801bce844cdf08eba96b46a30fc7decfe/backend/app/services/inference_service.py">forecast service</a> scales the last 36 usable observations. The <a href="https://github.com/gvillaluz/flood-monitoring-app/blob/6b8f84a801bce844cdf08eba96b46a30fc7decfe/backend/app/artifacts/flood_model_1hr.h5">saved model</a> has two LSTM layers with 64 and 32 units, each followed by dropout. A final layer produces one estimate, which the service converts back to meters.</p>
+    </div>
+  </details>
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">What happens when readings are missing?</summary>
+    <div className="mt-4 space-y-4">
+      <p>The service needs at least 54 records to start. The three-hour comparison uses 18 earlier readings, leaving 36 for the model. If fewer than 36 usable rows remain after processing, the service skips the forecast.</p>
+      <p>The time windows assume readings arrive every ten minutes. Gaps can change how much time those rows represent. The service also fills missing rainfall values with zero, which can make a sensor gap look like a dry interval.</p>
+    </div>
+  </details>
+</div>
+
+## What I learned
+
+I learned to treat the age of a reading and the availability of a forecast as separate questions. The newest reading can still be old. When a forecast is missing, the [prediction panel](https://github.com/gvillaluz/flood-monitoring-app/blob/6b8f84a801bce844cdf08eba96b46a30fc7decfe/flood-monitoring/src/screens/Home/components/PredictionLevel.tsx) displays “**Calibrating...**” Before a public release, I’d flag stale readings and explain whether the app is waiting for more observations or the forecast service is unavailable.
+
+**Project status** — This is an academic prototype tested with river data. It hasn’t been deployed as a public warning system. The screenshots use sample data.

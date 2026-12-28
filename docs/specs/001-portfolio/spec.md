@@ -1,5 +1,7 @@
 # Kian Salaysay’s professional developer portfolio
 
+**Closed on 28 December 2026.** Implementation and local verification are complete in [PR #16](https://github.com/gvillaluz/my-portfolio/pull/16). Merge, deployment and live analytics verification remain separate release steps. See the [release record](release.md).
+
 ## Problem Statement
 
 When I apply for a job or pitch a freelance project, I need one link that shows what I can build and what I personally contributed. A list of repositories leaves recruiters and clients to piece that story together. I also want to publish what I learn without making visitors hunt for my work, résumé or contact details.
@@ -19,7 +21,7 @@ Give recruiters a short path from Kian’s introduction to evidence of his work 
 7. As a technical lead, I want a categorized technology stack, so that I can identify overlap with my team’s tools.
 8. As a technical lead, I want to see public GitHub contributions, so that I can explore recent activity.
 9. As a visitor, I want a brief personal introduction and optional Beyond Coding section, so that I can learn about Kian’s interests, setup and learning goals.
-10. As a recruiter, I want four featured projects in a clear order, so that I can sample different kinds of work quickly.
+10. As a recruiter, I want five featured projects in a clear order, so that I can sample different kinds of work quickly.
 11. As a recruiter, I want to filter projects and clear filters even when nothing matches, so that I can recover without reloading.
 12. As a client, I want each project write-up to explain the problem and intended users in plain language, so that I can judge its relevance.
 13. As an interviewer, I want to distinguish Kian’s work from team contributions, so that I can ask fair questions.
@@ -46,30 +48,30 @@ Give recruiters a short path from Kian’s introduction to evidence of his work 
 
 ## Implementation Decisions
 
-- Build one release using Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Motion, Lucide, Geist Sans and Geist Mono. Use a compact profile sidebar beside a wider editorial column on desktop. Stack the introduction above the content on narrow screens.
+- Build one release using Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui, Motion, Lucide, Geist Sans and Geist Mono. Center the introduction above the projects. Extend the sticky navigation bar and decorative wave to both screen edges. Keep desktop controls and content aligned at 92% width up to 1,320px.
 - Use the approved monochrome palette. Light mode uses #FAFAFA for the background and #181818 for text and accents. Dark mode uses #121212 and #F5F5F5 respectively. Share color variables, invert button labels and underline inline links. System mode follows device changes. Keep palettes B through E documented for later.
-- Present Kian Salaysay publicly, Kian Gabriel V. Salaysay on the supplied résumé and gvillaluz as the developer handle. Use a professional, approachable voice. Target full-stack, frontend, backend and mobile roles alongside freelance projects. Use “Open to work & freelance opportunities” while accurate.
-- Present View Résumé and Let’s Talk prominently when their destinations exist. Use supplied portrait, timezone, résumé, email and social details. Keep email selectable if clipboard access fails. Use a verified contact route for custom quotations.
+- Present Kian Salaysay publicly, Kian Gabriel V. Salaysay on the supplied résumé and gvillaluz as the developer handle. Use a professional, approachable voice. Target full-stack, frontend, backend and mobile roles alongside freelance projects. Use “Open to opportunities” while accurate.
+- Present Download Résumé and Get in Touch prominently when their destinations exist. Use supplied portrait, timezone, résumé, email and social details. Keep email selectable if clipboard access fails. Use a verified contact route for custom quotations.
 - Support Home, About, Projects, Experience, Stack, Certifications, Writing, Services and Contact. Use the same published content for navigation, command search, listings and discovery metadata. Support arrow keys, Enter and Escape in search. Keep normal navigation usable independently.
 - Store profile, experience, services and project records as typed TypeScript data. Associate project records with MDX project write-ups using stable identifiers. Give published writing a type, title, summary, date and stable URL. Render technical articles and learning notes from MDX.
-- Feature Marikina Market Ticketing, Agri Agent, Flood Monitoring and Enrollment System in that order. Filter by technology. Prepare a project write-up for each using confirmed facts. Omit unverified details, unavailable links and unfinished write-ups. Never imply deployment, adoption, individual ownership or measured impact from repository contents alone.
+- Feature Marikina Market Ticketing, LigtasCheckAI, PoultryPilot, Crimson and ACSHS Enrollment System in that order. Filter by technology. Prepare a project write-up for each using confirmed facts. Omit unverified details, unavailable links and unfinished write-ups. Never imply deployment, adoption, individual ownership or measured impact from repository contents alone.
 - Keep optional sections and external GitHub activity independent of the main page. A failed contribution request must leave the project list and GitHub profile link usable. Exclude development placeholders and drafts from production pages, search, direct URLs and sitemap.
 - Provide page-specific metadata, Open Graph previews, accurate structured data, a sitemap and robots.txt. Use privacy-friendly analytics and prepare GitHub integration with Vercel. Keep the public origin configurable for a later custom domain.
 
 ## Testing Decisions
 
-Use one boundary, the running production build. The repository has no application or existing test suite. Use Playwright for browser journeys and public HTTP responses. Assert visible behavior, accessible names, navigation and response contents. Avoid assertions about component trees, CSS classes or internal data structures. Exercise both complete and incomplete content with controlled test builds. Keep synthetic examples out of deployments.
+Use one boundary, the running production build. Use Playwright for browser journeys and public HTTP responses. Assert visible behavior, accessible names, navigation and response contents. Avoid assertions about component trees, CSS classes or internal data structures. Exercise both complete and incomplete content with controlled test builds. Keep synthetic examples out of deployments.
 
 ### Release acceptance criteria
 
-- [ ] On desktop and mobile, a recruiter can identify Kian, open a featured project, reload its URL and return to the project list. All four verified projects appear in the agreed order. Filtering narrows results and clearing restores them.
-- [ ] With a supplied résumé, preview opens the expected document and download returns a nonempty PDF. With missing materials, unavailable actions disappear. Public navigation, direct requests, search results and the sitemap expose no drafts or placeholders.
-- [ ] A client can reach the configured contact destination from Services and the introduction. Copying the address gives feedback. Denied clipboard permission leaves a usable address. Tests send no messages.
-- [ ] Readers can distinguish and open both writing types. Progress advances while scrolling a long piece. A short piece renders without a broken progress indicator.
-- [ ] Keyboard and touch users can open search, find a published destination and navigate. No results are clearly indicated. Escape restores focus to the trigger. Keyboard navigation works without search.
-- [ ] At narrow phone and desktop widths, content remains readable without horizontal overflow. Verify monochrome contrast, visible focus, accessible names, heading order, reduced motion and all three theme settings, including a device theme change in system mode.
-- [ ] Simulate GitHub activity being unavailable. Core content, project navigation and the profile link remain usable.
-- [ ] Inspect rendered titles, descriptions, structured data, Open Graph images, sitemap and robots responses against published URLs. Verify analytics excludes personal contact data and does not block navigation.
+- [x] On desktop and mobile, a recruiter can identify Kian, open a featured project, reload its URL and return to the project list. All five verified projects appear in the agreed order. Filtering narrows results and clearing restores them.
+- [x] With a supplied résumé, preview opens the expected document and download returns a nonempty PDF. With missing materials, unavailable actions disappear. Public navigation, direct requests, search results and the sitemap expose no drafts or placeholders.
+- [x] A client can reach the configured contact destination from Services and the introduction. Copying the address gives feedback. Denied clipboard permission leaves a usable address. Tests send no messages.
+- [x] With published writing in the full test configuration, readers can distinguish and open both writing types. Progress advances while scrolling a long piece. A short piece renders without a broken progress indicator.
+- [x] Keyboard and touch users can open search, find a published destination and navigate. No results are clearly indicated. Escape restores focus to the trigger. Keyboard navigation works without search.
+- [x] At narrow phone and desktop widths, content remains readable without horizontal overflow. Verify monochrome contrast, visible focus, accessible names, heading order, reduced motion and all three theme settings, including a device theme change in system mode.
+- [x] Simulate GitHub activity being unavailable. Core content, project navigation and the profile link remain usable.
+- [x] Inspect rendered titles, descriptions, structured data, Open Graph images, sitemap and robots responses against published URLs. Verify the test analytics endpoint excludes personal contact data and does not block navigation.
 
 ## Out of Scope
 

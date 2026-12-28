@@ -1,0 +1,47 @@
+## Two films, two reasons to come back
+
+Imagine finding two films while browsing by genre. You save one to **Favorites** and start the other. Halfway through, you close the tab. Tomorrow, you want to pick up where you left off without searching for either title again.
+
+Crimson gives each film a different place on the home screen. **Continue Watching** brings back the unfinished film. The one you saved can inspire a **More like** row, even before you’ve watched it.
+
+## When is a film finished?
+
+If you leave during the credits, you probably don’t want the film waiting for you tomorrow. I chose **95%** as the cutoff. When a supported player reports that much progress or signals the end, Crimson removes the film from Continue Watching and keeps it in recent history.
+
+That distinction lets the home screen offer a new row of suggestions under **Since you watched**. The finished film still says something about your taste.
+
+## From JavaScript to React
+
+I wrote the first version by hand in plain JavaScript during my second year of college. I later rebuilt the frontend in React with AI assistance. One design question shaped the rebuild for me. How much should a movie card need to know about why it’s on the screen?
+
+I kept the card focused on the title. The surrounding row decides which films belong together and explains why they’re there. That lets me reuse the same card for a recommendation based on a favorite or a film someone just finished.
+
+<div className="divide-y border-y">
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">How a title becomes a recommendation row</summary>
+    <div className="mt-4 space-y-4">
+      <p>The <a href="https://github.com/gvillaluz/crimson/blob/380713c60e7cbd798ddf9a03f4c7f20bdb86b3bb/client/src/pages/Home/components/RecommendationRow.jsx">React row component</a> receives a title, its ID, its media type and the reason it was chosen. A <a href="https://github.com/gvillaluz/crimson/blob/380713c60e7cbd798ddf9a03f4c7f20bdb86b3bb/client/src/hooks/useSimilarContent.js">custom hook</a> loads related titles from the catalog. The reason determines the heading.</p>
+      <p>After applying the movie or TV filter, the component hides the row if fewer than four results remain. That keeps a nearly empty shelf from taking up space on the home screen.</p>
+    </div>
+  </details>
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">How I protect a saved playback position</summary>
+    <div className="mt-4 space-y-4">
+      <p>Third-party players handle playback inside an iframe. The <a href="https://github.com/gvillaluz/crimson/blob/380713c60e7cbd798ddf9a03f4c7f20bdb86b3bb/client/src/pages/Watch/WatchPage.jsx">watch page</a> listens for progress messages. The <a href="https://github.com/gvillaluz/crimson/blob/380713c60e7cbd798ddf9a03f4c7f20bdb86b3bb/client/src/utils/watchHistory.js">history module</a> checks the sender against known player origins and converts different message formats into a common record.</p>
+      <p>Suppose a viewer stopped at 42 minutes and the player restarts at zero. For the same film or episode, Crimson ignores earlier positions until playback reaches the saved point or the player reports the end. That protects the bookmark, though it can also miss an intentional rewind.</p>
+    </div>
+  </details>
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">What stays in the browser?</summary>
+    <div className="mt-4 space-y-4">
+      <p>Crimson saves <a href="https://github.com/gvillaluz/crimson/blob/380713c60e7cbd798ddf9a03f4c7f20bdb86b3bb/client/src/context/SearchProvider.jsx">favorites</a> in local storage alongside two separate lists. One holds up to 20 unfinished titles, including season and episode for TV. The other logs the 10 most recently played titles. The home screen combines both lists and removes duplicates when looking for recent picks.</p>
+      <p>To keep accidental clicks out of both lists, Crimson skips progress updates from the first 10 seconds of unfinished playback.</p>
+    </div>
+  </details>
+</div>
+
+## What I’d change
+
+The 95% rule works well for long credits, but it can hide a film just before its final scene. I’d give viewers a way to put a title back in Continue Watching and choose the point they want to return to.
+
+**Project status** — Crimson is a live personal frontend project. Favorites and history stay in the current browser. Resuming playback depends on support from the embedded player.

@@ -47,3 +47,26 @@ Use Geist Sans and Geist Mono with light, dark and system themes. Support comman
 | E · Warm white & orange | Dark | `#211913` | `#FFF3E3` | `#FF994D` |
 
 To switch palettes, update the background, text and accent values for both modes together. Use the background color for labels on accent-filled buttons. Underline inline links so they remain recognizable when text and accent share a color.
+
+## Homepage layouts
+
+Layout B is selected with palette A. Center the portrait over a subtle wave that reaches both viewport edges on desktop and mobile. Keep desktop homepage content at 92% width up to 1,320px. Place the portrait first, followed by the name, role, availability, plain-language headline and actions. Keep navigation visible while scrolling. Place featured projects immediately after the introduction, with the personal story available under More about me.
+
+Keep layout A as the alternative for a résumé-style homepage. At desktop widths use a sticky 14rem left column for the portrait, name, role, availability, location, clock and actions. Place the headline, wave, biography and work in the right column. Stack the profile above the main content on phones.
+
+Other options include C with a large portrait beside the headline and D with a compact profile row and smaller headline.
+
+## Project layouts
+
+Use C for the project section. Marikina Market Ticketing spans the first row with a dashboard preview beside its summary. The grid below pairs Flood Monitoring (LigtasCheckAI) with PoultryPilot, then Crimson with Enrollment System. On phones, stack all five in reading order. Filters keep the full-width treatment exclusive to Marikina.
+
+Alternatives are A for a full-width list, B for equal cards, D for alternating image and text rows, and E for an expandable list.
+
+## Project visuals
+
+Option C uses real application screenshots in CSS device frames on both the homepage and case studies. Keep the sample-data labels visible. A screenshot demonstrates the interface and makes no claim about deployment or handover.
+
+- Marikina uses the inspection dashboard with test data. Crimson pairs desktop and phone captures from the live site.
+- LigtasCheckAI uses the Expo web renderer at phone width from commit 6b8f84a. The capture build supplies illustrative river readings and adjusts web safe-area padding and flex sizing. These screens are not live flood guidance.
+- PoultryPilot uses dashboard and market screens rendered by Flutter widget tests from commit 21704bd with example batches, prices and market text.
+- Enrollment System uses the JavaFX dashboard from commit b6f3dab with fictional enrollment totals. No student database was connected.

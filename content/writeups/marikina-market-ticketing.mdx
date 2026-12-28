@@ -1,0 +1,68 @@
+import Image from "next/image";
+
+## What does the vendor still owe?
+
+A vendor finishes community service. If the only option on a ticket is **Paid**, staff have two bad choices. Marking it paid suggests money changed hands. Leaving it unpaid makes a completed obligation look overdue.
+
+I built the settlement workflow around the type of penalty. A cash fine becomes **Paid** when someone records payment. Community service and blood donation become **Cleared** once completed. A **warning** carries no penalty, so it never appears as an unpaid debt.
+
+## From the stall to the office
+
+Enforcers can check the stall and violation on the mobile ticket card. Before issuing a fine, they can review the amount and deadline together. Administrators can then follow the ticket through settlement on the web dashboard.
+
+<div className="grid gap-5 sm:grid-cols-2">
+  <figure>
+    <a href="/market-ticket.png" className="block rounded-xl border overflow-hidden bg-white">
+      <Image src="/market-ticket.png" width={780} height={564} alt="Sample mobile ticket showing the stall, cleanliness rule and inspection time" className="w-full" />
+    </a>
+    <figcaption className="mt-2 text-sm text-muted-foreground">Inspection card · Sample data</figcaption>
+  </figure>
+  <figure>
+    <a href="/market-confirm.png" className="block rounded-xl border overflow-hidden bg-white">
+      <Image src="/market-confirm.png" width={780} height={420} alt="Confirmation screen showing a sample ₱2,300 cash fine due five days after issuance" className="w-full" />
+    </a>
+    <figcaption className="mt-2 text-sm text-muted-foreground">Fine review · Sample data</figcaption>
+  </figure>
+</div>
+
+## Finding recurring problems
+
+A single ticket tells staff what happened at one stall. To help them decide where to follow up, I trained a model to identify violation categories in written inspection notes. A separate set of rules looks for patterns across the last 30 days.
+
+For example, two notes about cleanliness in the same market section can prompt a recommendation for that section. The recommendation helps administrators plan inspections. It doesn’t change either vendor’s penalty.
+
+## What I built
+
+I developed the Flutter app, React dashboard, ASP.NET Core API and PostgreSQL database. I also trained the text classifier and wrote the Python job that produces recommendations. My teammates handled the academic documentation.
+
+<div className="divide-y border-y">
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">System architecture</summary>
+    <div className="mt-4 space-y-4">
+      <p>The Flutter app and React dashboard both use the ASP.NET Core API. Keeping the settlement rules in one place lets both screens show the same outcome for a ticket.</p>
+      <p>A separate <a href="https://github.com/gvillaluz/marikina-market-ticketing/blob/1012b40e1f1ec90b6ab44c2b88eb9df2b1be8867/marikina-market-nlp/connector/run.py">daily Python job</a> reads recent records from PostgreSQL and saves the findings, model version and recommendations together. Enforcers can issue tickets without waiting for the model to run.</p>
+    </div>
+  </details>
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">How I trained the classifier</summary>
+    <div className="mt-4 space-y-4">
+      <p>An inspection note can describe several issues or give too little detail to identify one. I fine-tuned <code className="wrap-anywhere">intfloat/multilingual-e5-small</code> with PyTorch and Transformers to evaluate 29 categories independently. A note can receive multiple labels or none.</p>
+      <p>Some categories had far fewer examples than others. I gave positive examples of rare categories more weight during training. The classifier reads the written observation, so a checked ordinance alone cannot create a finding.</p>
+      <a className="inline-block text-sm" href="https://github.com/gvillaluz/marikina-market-ticketing/blob/1012b40e1f1ec90b6ab44c2b88eb9df2b1be8867/marikina-market-nlp/scripts/train_model.py">View training code ↗</a>
+    </div>
+  </details>
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">How the system ranks market sections</summary>
+    <div className="mt-4 space-y-4">
+      <p>A category needs at least two records in the same section within 30 days to qualify for a recommendation. The system selects the qualifying category with the highest weighted score and uses its predefined action.</p>
+      <p>The overall section score includes all findings. Each ticket adds the category’s severity weight, and each warning adds half that amount. For a category with a weight of two, one ticket and one warning contribute three points.</p>
+      <a className="inline-block text-sm" href="https://github.com/gvillaluz/marikina-market-ticketing/blob/1012b40e1f1ec90b6ab44c2b88eb9df2b1be8867/marikina-market-nlp/connector/recommendations.py">View recommendation rules ↗</a>
+    </div>
+  </details>
+</div>
+
+## What I learned
+
+The most useful question was what an administrator should be able to conclude from a ticket’s status. Writing down the [settlement rules](https://github.com/gvillaluz/marikina-market-ticketing/blob/1012b40e1f1ec90b6ab44c2b88eb9df2b1be8867/GLOSSARY.md) helped me keep the mobile app, dashboard and reports consistent.
+
+**Development is complete.** Handover to the Marikina City Public Market Office is pending.
