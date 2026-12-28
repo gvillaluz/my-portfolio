@@ -12,6 +12,13 @@ test("keyboard search opens a project and restores focus on dismissal", async ({
   await page.keyboard.press("Control+k");
   const search = page.getByRole("combobox", { name: "Search portfolio" });
   await expect(search).toBeFocused();
+  await search.fill("Market");
+  await search.press("Tab");
+  await expect(page.getByRole("button", { name: "Close search" })).toBeFocused();
+  await page.keyboard.press("Control+k");
+  await expect(search).toBeFocused();
+  await expect(search).toHaveValue("Market");
+  await search.fill("");
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     const hint = await search.evaluate(

@@ -9,7 +9,7 @@ export default function Home() {
     <div className="homepage">
       <StructuredData page={home} />
       <SiteNav />
-      <main className="homepage-content space-y-10 sm:space-y-16 pb-16">
+      <main className="site-content space-y-10 sm:space-y-16 pb-16">
         {homeSections.map(({ id, label, Content }) => (
           <section
             key={id}

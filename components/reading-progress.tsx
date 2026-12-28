@@ -29,7 +29,7 @@ export function ReadingProgress() {
       aria-label="Reading progress"
       value={position}
       max={1}
-      className="fixed inset-x-0 top-0 z-10 h-1 w-full appearance-none border-0 bg-muted [&::-moz-progress-bar]:bg-foreground [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-foreground"
+      className="fixed inset-x-0 top-0 z-30 h-1 w-full appearance-none border-0 bg-muted [&::-moz-progress-bar]:bg-foreground [&::-webkit-progress-bar]:bg-muted [&::-webkit-progress-value]:bg-foreground"
     />
   );
 }

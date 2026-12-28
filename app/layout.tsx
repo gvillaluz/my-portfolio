@@ -14,7 +14,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body>
         {children}
-        <footer className="mx-auto flex max-w-5xl items-start justify-between gap-2 border-t px-6 py-8 text-sm text-muted-foreground">
+        <footer className="site-content flex items-start justify-between gap-2 border-t py-8 text-sm text-muted-foreground">
           <span>
             © {new Date().getFullYear()} Kian Salaysay
             <span className="mt-1 block">Designed and built in Bulacan.</span>

@@ -77,21 +77,32 @@ const previews: Record<string, Screen[]> = {
   ],
 };
 
-export function StudyVisual({ id }: { id: string }) {
+const previewSizes = {
+  card: {
+    phone: "(min-width: 768px) min(11vw, 142px), 22vw",
+    laptop: "(min-width: 768px) min(35vw, 480px), 68vw",
+  },
+  detail: {
+    phone: "(min-width: 1024px) min(12vw, 164px), 22vw",
+    laptop: "(min-width: 1024px) min(38vw, 506px), 68vw",
+  },
+};
+
+export function StudyVisual({
+  id,
+  detail = false,
+}: {
+  id: string;
+  detail?: boolean;
+}) {
+  const sizes = detail ? previewSizes.detail : previewSizes.card;
   const screens = previews[id];
   if (!screens) return null;
   return (
     <figure className="mockup">
       {screens.map(({ device, ...image }) => (
         <div key={image.src} className={device}>
-          <Image
-            {...image}
-            sizes={
-              device === "phone"
-                ? "(min-width: 768px) min(11vw, 142px), 22vw"
-                : "(min-width: 768px) min(35vw, 480px), 68vw"
-            }
-          />
+          <Image {...image} sizes={sizes[device]} />
         </div>
       ))}
       {id !== "crimson" && <figcaption>Sample data</figcaption>}

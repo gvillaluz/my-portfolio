@@ -77,7 +77,7 @@ test("the desktop homepage and footer share a centered, capped width", async ({
     const bar = await nav.boundingBox();
     expect(bar!.x).toBe(0);
     expect(bar!.width).toBe(width);
-    const regions = [page.getByRole("main"), nav.locator(".homepage-content")];
+    const regions = [page.getByRole("main"), nav.locator(".site-content")];
     if (width >= 1024) regions.push(page.getByRole("contentinfo"));
     for (const region of regions) {
       const box = await region.boundingBox();

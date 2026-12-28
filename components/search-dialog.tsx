@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { animate } from "motion/mini";
 import { Button } from "./ui/button";
 import { Search, X } from "lucide-react";
@@ -13,6 +13,7 @@ type Destination = {
 };
 
 export function SearchDialog({ items }: { items: Destination[] }) {
+  const input = useRef<HTMLInputElement>(null);
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -20,7 +21,8 @@ export function SearchDialog({ items }: { items: Destination[] }) {
     function shortcut(event: KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        setOpen(true);
+        if (input.current) input.current.focus({ preventScroll: true });
+        else setOpen(true);
       }
     }
     document.addEventListener("keydown", shortcut);
@@ -44,14 +46,21 @@ export function SearchDialog({ items }: { items: Destination[] }) {
         <Search size={18} aria-hidden />
         <span className="hidden font-mono text-sm lg:inline">Search</span>
       </Button>
-      {open && <SearchModal items={items} onClose={() => setOpen(false)} />}
+      {open && <SearchModal items={items} input={input} onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-function SearchModal({ items, onClose }: { items: Destination[]; onClose: () => void }) {
+function SearchModal({
+  items,
+  input,
+  onClose,
+}: {
+  items: Destination[];
+  input: RefObject<HTMLInputElement | null>;
+  onClose: () => void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const input = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const terms = query.trim().toLowerCase().split(/\s+/);
@@ -64,10 +73,11 @@ function SearchModal({ items, onClose }: { items: Destination[]; onClose: () => 
     const element = dialog.current;
     if (!element || element.open) return;
     element.showModal();
+    input.current?.focus({ preventScroll: true });
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       animate(element, { opacity: [0, 1] }, { duration: 0.12 });
     }
-  }, []);
+  }, [input]);
 
   function updateQuery(value: string) {
     setQuery(value);
@@ -94,33 +104,35 @@ function SearchModal({ items, onClose }: { items: Destination[]; onClose: () => 
       className="mx-auto mt-[10dvh] w-[min(36rem,92vw)] rounded-2xl border bg-background text-foreground shadow-xl backdrop:bg-black/50"
       onClose={onClose}
     >
-      <div className="flex items-center gap-3 border-b px-4 py-2">
-        <Search size={18} aria-hidden />
-        <input
-          ref={input}
-          role="combobox"
-          aria-label="Search portfolio"
-          aria-controls="results"
-          aria-expanded="true"
-          aria-autocomplete="list"
-          aria-activedescendant={
-            results.length ? `result-${active}` : undefined
-          }
-          placeholder="Search portfolio"
-          className="h-11 min-w-0 flex-1 rounded px-1 placeholder:text-muted-foreground"
-          value={query}
-          onChange={(event) => updateQuery(event.target.value)}
-          onKeyDown={(event) => {
-            if (!results.length || event.nativeEvent.isComposing) return;
-            if (event.key === "Enter") navigate(results[active].href);
-            if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-              event.preventDefault();
-              const step = event.key === "ArrowDown" ? 1 : -1;
-              const next = (active + step + results.length) % results.length;
-              setActive(next);
+      <div className="flex items-center gap-2 border-b p-2.5">
+        <label className="flex min-w-0 flex-1 cursor-text items-center gap-3 rounded-lg px-3 focus-within:bg-muted focus-within:outline-2 focus-within:outline-muted-foreground">
+          <Search size={18} aria-hidden />
+          <input
+            ref={input}
+            role="combobox"
+            aria-label="Search portfolio"
+            aria-controls="results"
+            aria-expanded="true"
+            aria-autocomplete="list"
+            aria-activedescendant={
+              results.length ? `result-${active}` : undefined
             }
-          }}
-        />
+            placeholder="Search portfolio"
+            className="h-11 min-w-0 flex-1 placeholder:text-muted-foreground focus-visible:outline-none"
+            value={query}
+            onChange={(event) => updateQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (!results.length || event.nativeEvent.isComposing) return;
+              if (event.key === "Enter") navigate(results[active].href);
+              if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+                event.preventDefault();
+                const step = event.key === "ArrowDown" ? 1 : -1;
+                const next = (active + step + results.length) % results.length;
+                setActive(next);
+              }
+            }}
+          />
+        </label>
         <Button
           type="button"
           aria-label="Close search"

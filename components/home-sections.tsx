@@ -16,12 +16,12 @@ import type { ComponentType } from "react";
 import { profile } from "@/content/profile";
 import { publishedWriteups } from "@/content/writeups";
 
-export function Projects({ index = false }: { index?: boolean } = {}) {
+export function Projects({ indexTitle }: { indexTitle?: string } = {}) {
   const writeupIds = publishedWriteups.map(({ project }) => project.id);
   return (
     <>
-      <FeaturedProjects writeupIds={writeupIds} />
-      {!index && (
+      <FeaturedProjects writeupIds={writeupIds} indexTitle={indexTitle} />
+      {!indexTitle && (
         <a href="/projects" className="mt-6 inline-block">
           View all projects →
         </a>
