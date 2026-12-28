@@ -44,6 +44,15 @@
   }
 }
 
+#results[role="listbox"] {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--foreground) 52%, var(--background)) transparent;
+}
+
+#results[role="listbox"]:hover {
+  scrollbar-color: var(--muted-foreground) transparent;
+}
+
 .homepage-content {
   @apply mx-6 sm:mx-10;
 }
