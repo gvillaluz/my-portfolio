@@ -38,7 +38,30 @@ export function writingPage(piece: Writing) {
   };
 }
 
+export function collection(path: string, heading: string, description: string) {
+  return {
+    path,
+    heading,
+    description,
+    title: heading + " — " + profile.name,
+    label: "Portfolio",
+    type: "CollectionPage",
+  };
+}
+export const projectIndex = collection(
+  "/projects",
+  "All projects",
+  "Explore Kian’s web, mobile and desktop projects.",
+);
+export const trainingIndex = collection(
+  "/certifications",
+  "Certifications & training",
+  "Courses, badges and seminars in development and cybersecurity.",
+);
+
 export const publicPages = [
+  projectIndex,
+  trainingIndex,
   home,
   ...publishedWriteups.map(({ project }) => projectPage(project)),
   ...publishedWriting.map(writingPage),
@@ -68,7 +91,7 @@ export function metadataFor(page: PageInfo): Metadata {
       url,
       siteName: profile.name,
       images: [image],
-      ...(path === "/"
+      ...(path === "/" || page.type === "CollectionPage"
         ? { type: "website" }
         : {
             type: "article",

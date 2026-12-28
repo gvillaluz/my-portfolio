@@ -20,13 +20,19 @@ test("crawlers find exactly the published pages", async ({ request, page }) => {
     .evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   const fixturePaths = [
     "/",
+    "/projects",
+    "/certifications",
+    "/projects/crimson",
     "/projects/marikina-market-ticketing",
     "/projects/agri-agent",
     "/projects/flood-monitoring",
     ...(partial ? [] : ["/projects/enrollment-system"]),
     ...(full ? ["/writing/scroll-position", "/writing/keyboard-shortcut"] : []),
   ];
-  const paths = full || partial ? fixturePaths : ["/", ...new Set(destinations)];
+  const paths =
+    full || partial
+      ? fixturePaths
+      : ["/", "/projects", "/certifications", ...new Set(destinations)];
   expect(urls.sort()).toEqual(paths.map((path) => origin + path).sort());
   for (const url of urls) {
     expect(
@@ -43,13 +49,13 @@ test("shared pages identify their content and serve distinct preview images", as
     [
       "/",
       "Kian Salaysay — Full-Stack Developer",
-      "I build web and mobile applications.",
+      "I build websites, mobile apps, and software that simplify everyday work.",
       "ProfilePage",
     ],
     [
       "/projects/agri-agent",
-      "Agri Agent — Kian Salaysay",
-      "Group broilers, layers and ducks into batches and track changes in weight in a separate log for each batch.",
+      "PoultryPilot — Kian Salaysay",
+      "An AI-powered mobile application that helps poultry farmers track flock growth, compare feed costs, and anticipate market changes with 14-day price forecasts and an AI assistant.",
       "Article",
     ],
     ...(full
@@ -128,25 +134,33 @@ test("unpublished content has no share image", async ({ request }) => {
 });
 
 test("public pages, metadata and search exclude controlled test materials", async ({
-  page, request,
+  page,
+  request,
 }) => {
   test.skip(!!process.env.TEST_CONTENT);
-  const fixtures = /Private draft|Testing scroll position|A keyboard shortcut|profile-fixture|inquiries@example\.com|Example (Lab|Studio|Shop|Institute|College)|VS Code on Linux|lorem ipsum|coming soon/i;
+  const fixtures =
+    /Private draft|Testing scroll position|A keyboard shortcut|profile-fixture|inquiries@example\.com|Example (Lab|Studio|Shop|Institute|College)|VS Code on Linux|lorem ipsum|coming soon/i;
   const sitemap = await (await request.get("/sitemap.xml")).text();
   for (const [, url] of sitemap.matchAll(/<loc>(.*?)<\/loc>/g)) {
     const path = new URL(url).pathname;
     const response = await page.goto(path);
     expect(await response!.text(), path).not.toMatch(fixtures);
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", url);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      "href",
+      url,
+    );
     await page.getByRole("button", { name: "Search portfolio" }).click();
     await expect(page.getByRole("option").first()).toBeVisible();
     await expect(page.getByRole("dialog")).not.toContainText(fixtures);
   }
   for (const path of [
-    "/writing/scroll-position", "/writing/keyboard-shortcut",
-    "/share/writing-scroll-position.png", "/share/writing-keyboard-shortcut.png",
-    "/_next/static/profile/resume.pdf", "/_next/static/profile/portrait.svg",
+    "/writing/scroll-position",
+    "/writing/keyboard-shortcut",
+    "/share/writing-scroll-position.png",
+    "/share/writing-keyboard-shortcut.png",
+    "/_next/static/profile/resume.pdf",
+    "/_next/static/profile/portrait.svg",
   ]) {
     expect((await request.get(path)).status(), path).toBe(404);
   }

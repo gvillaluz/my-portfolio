@@ -5,7 +5,7 @@ test("keyboard search opens a project and restores focus on dismissal", async ({
   page,
 }) => {
   await page.goto("/");
-  const home = page.getByRole("link", { name: "Home", exact: true });
+  const home = page.getByRole("link", { name: "Kian Salaysay Home", exact: true });
   const trigger = page.getByRole("button", { name: "Search portfolio" });
   await expect(trigger).toBeEnabled();
   await tabTo(home);
@@ -26,14 +26,18 @@ test("keyboard search opens a project and restores focus on dismissal", async ({
 
   await page.keyboard.press("Meta+k");
   await expect(search).toBeFocused();
+  await search.fill("Flood Monitoring");
+  await expect(page.getByRole("option", { selected: true })).toContainText(
+    "LigtasCheckAI",
+  );
   await search.fill("FastAPI");
   await search.press("ArrowDown");
   await expect(page.getByRole("option", { selected: true })).toContainText(
-    "Flood Monitoring",
+    "PoultryPilot",
   );
   await search.press("ArrowUp");
   await search.press("Enter");
-  await expect(page).toHaveURL("/projects/agri-agent");
+  await expect(page).toHaveURL("/projects/flood-monitoring");
   if (process.env.TEST_CONTENT === "full") {
     await expect(trigger).toBeEnabled();
     await page.keyboard.press("Control+k");
@@ -58,8 +62,8 @@ test.describe("phone search", () => {
     await expect(trigger).toBeFocused();
 
     await trigger.tap();
-    await search.fill("Agri");
-    await page.getByRole("option", { name: /Agri Agent/ }).tap();
+    await search.fill("Poultry");
+    await page.getByRole("option", { name: /PoultryPilot/ }).tap();
     await expect(page).toHaveURL("/projects/agri-agent");
     if (process.env.TEST_CONTENT !== "full") return;
     await trigger.tap();

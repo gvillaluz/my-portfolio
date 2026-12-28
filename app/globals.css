@@ -43,3 +43,221 @@
     @apply outline-2 outline-offset-4 outline-foreground;
   }
 }
+
+.homepage-content {
+  @apply mx-6 sm:mx-10;
+}
+@media (min-width: 64rem) {
+  .homepage-content,
+  .homepage ~ footer {
+    width: 92%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+}
+
+.portrait {
+  display: block;
+  cursor: pointer;
+  position: relative;
+  border-radius: 50%;
+  width: clamp(7rem, 15vw, 10.5rem);
+  overflow: hidden;
+}
+.portrait img {
+  filter: grayscale(1);
+}
+.portrait[aria-pressed="true"] img {
+  filter: none;
+}
+@media (hover: hover) {
+  .portrait:hover img {
+    filter: none;
+    transform: scale(1.045);
+  }
+}
+.availability:before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 100%;
+  margin-right: 0.6rem;
+  background: light-dark(#197749, #77d6a4);
+}
+.mockup {
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 1.85;
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(var(--color-border) 0.65px, transparent 0.8px) 0 0 / 12px
+      12px,
+    linear-gradient(140deg, var(--color-muted), var(--background));
+}
+.mockup figcaption {
+  position: absolute;
+  bottom: 1.2cqw;
+  right: 2cqw;
+  font-size: clamp(0.6rem, 2cqw, 0.78rem);
+  color: var(--muted-foreground);
+}
+.mockup .laptop,
+.mockup .phone {
+  position: absolute;
+  background: #171719;
+  box-shadow:
+    0 0 0 0.22cqw #828286,
+    0 2cqw 4cqw #0003;
+}
+.mockup .laptop {
+  width: 68%;
+  left: 16%;
+  top: 7%;
+  padding: 1.4cqw 0.95cqw 1.6cqw;
+  border-radius: 1.65cqw 1.65cqw 0.4cqw 0.4cqw;
+}
+.laptop::after {
+  content: "";
+  position: absolute;
+  inset: auto -9% -1.3cqw;
+  height: 1.5cqw;
+  border-radius: 0.2cqw 0.2cqw 2cqw 2cqw;
+  background: linear-gradient(#dfdfe2, #9d9da3 70%, #616166);
+  box-shadow: 0 0.5cqw 1cqw #0004;
+}
+.laptop::before {
+  content: "";
+  position: absolute;
+  background: #49494e;
+  width: 0.55cqw;
+  aspect-ratio: 1;
+  top: 0.42cqw;
+  left: 50%;
+  border-radius: 50%;
+}
+.mockup .phone {
+  width: 22%;
+  padding: 0.8cqw;
+  border-radius: 3.2cqw;
+  left: 25%;
+  top: 6%;
+  rotate: -5deg;
+}
+.phone img {
+  border-radius: 2.55cqw;
+}
+.phone + .phone {
+  left: 53%;
+  top: 10%;
+  rotate: 5deg;
+}
+.laptop:has(+ .phone) {
+  left: 11%;
+}
+.laptop + .phone {
+  width: 17%;
+  top: auto;
+  bottom: 5%;
+  left: 71%;
+  rotate: 0deg;
+}
+
+section:target {
+  outline: none;
+}
+/* Measure the page without the scrollbar, independent of the content cap. */
+body:has(> .homepage) {
+  container-type: inline-size;
+}
+.hero-wave {
+  width: 100cqw;
+  pointer-events: none;
+  opacity: 0.42;
+  mask-image: linear-gradient(
+    to right,
+    black,
+    black 24%,
+    transparent 45% 55%,
+    black 76%,
+    black
+  );
+}
+html:has(nav[aria-label="Primary"]) {
+  scroll-padding-top: 4.75rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-wave {
+    animation: wave 4.8s ease-in-out;
+  }
+  @keyframes wave {
+    50% {
+      transform: scaleY(0.72);
+    }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  body,
+  .portrait img,
+  .study h3,
+  .mockup > div,
+  a {
+    transition:
+      color 0.18s,
+      background-color 0.22s,
+      transform 0.32s,
+      filter 0.36s;
+  }
+  .study:hover h3 {
+    transform: translateY(-2px);
+  }
+  .mockup:hover > div {
+    transform: scale(1.025);
+  }
+  #about h2,
+  article,
+  details[open] > div {
+    animation: arrive 0.45s ease-out;
+  }
+  .availability:before {
+    animation: pulse 3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% {
+      box-shadow: 0 0 0 4px #42ae771f;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0.1;
+      transform: translateY(10px);
+    }
+  }
+}
+
+nav a[aria-current="location"] {
+  box-shadow: inset 0 -2px currentColor;
+}
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .mockup .phone + .phone {
+      animation: drift linear both;
+      animation-timeline: view();
+    }
+    @keyframes drift {
+      from {
+        translate: 0 2%;
+      }
+      to {
+        translate: 0 -2%;
+      }
+    }
+  }
+}

@@ -1,3 +1,5 @@
+import { StudyVisual } from "@/components/study-visual";
+import { studies } from "@/content/studies";
 import { projectPage, metadataFor, StructuredData } from "@/lib/discovery";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -23,6 +25,7 @@ export async function generateMetadata(props: PageProps<"/projects/[id]">) {
 
 export default async function ProjectPage(props: PageProps<"/projects/[id]">) {
   const { project, Body } = await getWriteup(props);
+  const study = studies[project.id];
   return (
     <main className="mx-auto max-w-3xl px-6 pb-20 sm:px-10">
       <StructuredData page={projectPage(project)} />
@@ -40,16 +43,36 @@ export default async function ProjectPage(props: PageProps<"/projects/[id]">) {
           <p className="font-mono text-sm text-muted-foreground">
             {profile.name} / Projects
           </p>
-          <h1 className="my-5 text-4xl font-medium tracking-[-0.05em] text-balance sm:text-6xl">
+          <h1 className="mt-5 mb-2 text-4xl font-medium tracking-[-0.05em] text-balance sm:text-6xl">
             {project.title}
           </h1>
+          <p className="mb-5 text-xl font-medium tracking-tight">
+            {project.subtitle}
+          </p>
           <p className="font-mono text-sm leading-6">
             {project.technologies.join(" · ")}
           </p>
+          <p className="my-5 text-muted-foreground">
+            {study.role} · {study.status}
+          </p>
+          <StudyVisual id={project.id} />
+          <p className="mt-8 text-lg leading-8">{study.story}</p>
         </header>
         <div className="space-y-5 text-lg leading-8 text-pretty">
           <Body />
         </div>
+        {study.flow && (
+          <details className="my-7 border-y py-5">
+            <summary className="cursor-pointer font-medium">
+              Technical details
+            </summary>
+            <p className="mt-4">{study.flow.join(" → ")}</p>
+            <p className="mt-3 text-muted-foreground">
+              {project.technologies.join(" · ")}
+            </p>
+          </details>
+        )}
+        {study.demo && <a href={study.demo}>Live demo ↗</a>}
         <footer className="mt-10 border-t pt-5">
           <a
             href={project.source}

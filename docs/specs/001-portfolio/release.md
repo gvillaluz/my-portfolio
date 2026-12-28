@@ -33,10 +33,23 @@ Ran `npm ci`, then `npm test -- --workers=2` with `TEST_PORT=3215` and `SITE_URL
 - Playwright directed analytics to a local endpoint. Interception confirmed exact pageview bodies without query, hash, cookies or referrer, including after using the fixture contact control. Aborting delivery left navigation working without unhandled errors.
 - A separate regular production build used only `VERCEL_PROJECT_PRODUCTION_URL=kian-test.vercel.app` for the origin. Even with `TEST_CONTENT=full`, Home and Agri Agent omitted test materials. Chromium confirmed canonical URLs and intercepted Plausible pageviews for those pages, with no events for a draft or unknown email-shaped path. An initial HTTPS interception pattern missed requests, so synthetic pageviews may have reached the provider before the corrected run.
 
+## Local pre-deployment review, 28 December 2026
+
+The public portfolio includes a portrait, résumé, contact links, credentials and five project studies. Writing stays hidden. The studies identify Kian’s development work, the academic teams’ documentation role where applicable, and each project's delivery status.
+
+The audit found a mismatch between the visible name and the navigation link’s accessible name. The link now includes both the name and Home. The mobile Services test also reproduces a delayed activity feed during a section jump. The app now restores the intended target when the feed appears.
+
+The full and partial content runs after these fixes passed 60 and 52 tests respectively, with 9 and 17 configuration skips. Those runs preceded the full-width navbar adjustment.
+
+After the navbar update, the default production suite passed 60 tests with 9 configuration skips. The navbar spans the viewport while its controls share the homepage gutters and 1,320px content cap. The production build, typecheck and diff checks passed.
+
+Automated Chromium checks covered all eight sitemap pages at 1,440px in light mode and 390px in dark mode. No axe violations were reported on initial page views. Canonical URLs matched the local sitemap, structured data parsed and all eight sharing images measured 1,200 by 630. Local homepage LCP was about 0.25 seconds in both runs, with CLS below 0.002. These are single local samples without a populated activity feed.
+
+The production dependency audit reported no known vulnerabilities. A pattern scan found no apparent credentials in the inspected source and built assets. The local handoff is excluded from Git. Of 34 external destinations from the rendered HTML, 33 responded successfully and LinkedIn rejected the automated check.
+
 ## Before publication
 
-**Owner confirmation required for #6.** Kian must identify his personal contribution and the team's work for each project before publication. This distinction remains unverified. No individual ownership claims were added in this review.
-
-Kian should confirm project descriptions, his contribution versus team work, sources, any deployment or outcome claims, stack, artwork rights and screenshots. Supply or approve the portrait, location and timezone, availability, GitHub and LinkedIn destinations, inquiry email and résumé PDF including its name and contents. Confirm employment, education, certifications, personal details and writing before adding them. The public build currently omits the optional test materials, including contact, résumé and writing.
-
-The owner still needs to authorize GitHub and Vercel access, confirm team, branch and production URL, and decide on Plausible access and privacy disclosure. Follow the [release instructions](../../../README.md#release-on-vercel). No live deployment, provider dashboard, real résumé, external account ownership, physical device or screen reader was verified. Custom domain setup is deferred.
+- Review the exact Git changes with Kian. Include the new routes, components, content, tests and public assets. Keep local handoff notes out of the public repository.
+- Confirm the LinkedIn destination manually. Automated access returned HTTP 999. No other external link check failed.
+- Confirm the deployment team, branch, public origin and analytics choice before publishing. See the [release instructions](../../../README.md#release-on-vercel). Production Vercel Analytics and Plausible are separate code paths. The Playwright suite intercepts the latter.
+- After an authorized deployment, verify the real canonical URLs, sitemap, sharing images, résumé and analytics delivery. Local emulation does not verify physical device behavior, screen readers or real visitor performance.

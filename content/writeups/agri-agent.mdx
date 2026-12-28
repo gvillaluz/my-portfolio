@@ -1,11 +1,51 @@
-Imagine weighing two batches of broilers on the same morning. Both entries describe the same type of bird. To see how either group has grown since its last weigh-in, the person raising them needs to know which batch each reading belongs to.
+## Is it worth waiting another week?
 
-## A log for each batch
+Imagine a farmer with two batches of broilers. The older birds are nearly ready to sell. Keeping them another week could mean heavier birds and a better price, but it also means buying more feed.
 
-Agri Agent groups broilers, layers and ducks into batches. The poultry type describes the birds. The batch identifies the group whose weight is being tracked, even when several groups share a type.
+The farmer starts with the older batch’s **weight log**. Comparing its last two weigh-ins shows how much the birds gained. The younger batch has its own history, even though both groups appear under broilers.
 
-## Where a reading goes
+## What would another week cost?
 
-When someone records a weight, the Flutter client sends it to the selected batch’s weight log. The [batch repository](https://github.com/gvillaluz/agri_agent/blob/21704bd35a1db008c39b590951335fc982137514/agri_agent/lib/features/growth/data/repositories/batch_repository_impl.dart) translates API responses into the objects the app uses to represent batches and readings.
+The farmer can compare the current feed mix with a suggested mix of corn, soybean meal and rice bran. Changing the proportions changes the cost even when ingredient prices stay the same.
 
-That separation matters at the next weigh-in. Each new entry belongs to the history of one group, so the two batches can be followed independently.
+For example, if a mix costs ₱2 less per kilogram and the flock eats 100 kg in a week, that’s **₱200 less for the week**. These are sample figures. The farmer still needs to estimate how much feed the birds will eat.
+
+The **14-day price forecast** gives the farmer a way to compare possible sale dates. A higher price next week might cover the extra feed, but the buyer’s actual offer could differ. When market history is missing, the prototype uses sample prices to demonstrate the chart.
+
+## Asking about the flock
+
+“Which batches are gaining weight?” is a question the farmer can ask in chat. The assistant can use a summary of each batch’s recent readings. With just one entry, it can report the weight but can’t calculate a change yet.
+
+## What I built
+
+I built the Flutter app and FastAPI backend, trained the Prophet price model and integrated Google’s Gemini service for chat. My teammates handled the academic documentation.
+
+<div className="divide-y border-y">
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">How Flutter keeps batches and feed costs separate</summary>
+    <div className="mt-4 space-y-4">
+      <p>The Dart <a href="https://github.com/gvillaluz/agri_agent/blob/21704bd35a1db008c39b590951335fc982137514/agri_agent/lib/features/growth/data/repositories/batch_repository_impl.dart">batch repository</a> uses Dio to post each measurement to a URL containing the batch ID. It converts the response into a weight log entry for the app.</p>
+      <p>The <a href="https://github.com/gvillaluz/agri_agent/blob/21704bd35a1db008c39b590951335fc982137514/agri_agent/lib/features/feed/presentation/bloc/feed_bloc.dart">feed screen’s BLoC</a> tracks the current and recommended costs. The <a href="https://github.com/gvillaluz/agri_agent/blob/21704bd35a1db008c39b590951335fc982137514/agri_agent_backend/app/services/feed_service.py">feed service</a> multiplies each ingredient’s price by its share of the mix and adds the results. It uses linear programming to look for a lower cost within the allowed range for each ingredient.</p>
+    </div>
+  </details>
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">How Prophet estimates the next 14 days</summary>
+    <div className="mt-4 space-y-4">
+      <p>The <a href="https://github.com/gvillaluz/agri_agent/blob/21704bd35a1db008c39b590951335fc982137514/agri_agent_backend/app/services/ml_service.py">forecast service</a> pairs dates with historical prices for a poultry type. It fits Prophet to that series and returns a daily estimate with lower and upper bounds for each of the next 14 days.</p>
+      <p>Two broiler batches share the same market forecast. Their weight logs stay separate because the birds can grow at different rates.</p>
+    </div>
+  </details>
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">Which records reach Gemini?</summary>
+    <div className="mt-4 space-y-4">
+      <p>The <a href="https://github.com/gvillaluz/agri_agent/blob/21704bd35a1db008c39b590951335fc982137514/agri_agent_backend/app/services/ai_service.py">chat service</a> uses SQLAlchemy to read farm records. It always includes farm alerts and checks the question for keywords to select recent market prices, feed costs and mixes, active batches or weight trends. If nothing matches, it includes all those summaries.</p>
+      <p>For weight trends, the backend calculates the difference between the two most recent readings. Gemini puts that result into words. The price summary uses recorded prices and leaves out Prophet’s predictions.</p>
+    </div>
+  </details>
+</div>
+
+## What I’d improve
+
+A forecast based on sample prices can look just as convincing as one based on market records. I’d label the data source and the date of the last recorded price directly above the chart so a farmer could judge whether to use it.
+
+**Project status** — I tested this academic prototype with agricultural data. It hasn’t been deployed. The screenshots show sample data.

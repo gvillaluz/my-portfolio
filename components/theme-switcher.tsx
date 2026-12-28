@@ -30,31 +30,47 @@ export function ThemeSwitcher() {
     }
   }
 
+  const current = Math.max(
+    0,
+    choices.findIndex((choice) => choice.label.toLowerCase() === appearance),
+  );
+  const next = choices[(current + 1) % choices.length];
+  const Current = choices[current].Icon;
   return (
-    <fieldset className="flex shrink-0 rounded-full border bg-muted p-1">
-      <legend className="sr-only">Appearance</legend>
-      {choices.map(({ label, Icon }) => (
-        <label
-          key={label}
-          title={label}
-          className="relative grid size-9 place-items-center"
-        >
-          <input
-            type="radio"
-            name="appearance"
-            value={label.toLowerCase()}
-            aria-label={label}
-            checked={appearance === label.toLowerCase()}
-            onChange={(event) => select(event.target.value)}
-            className="peer absolute inset-0 cursor-pointer appearance-none rounded-full checked:bg-foreground focus-visible:outline-offset-2 forced-colors:checked:border-2"
-          />
-          <Icon
-            aria-hidden
-            size={17}
-            className="pointer-events-none relative text-muted-foreground peer-hover:peer-not-checked:text-foreground peer-checked:text-background"
-          />
-        </label>
-      ))}
-    </fieldset>
+    <>
+      <button
+        type="button"
+        className="grid size-11 place-items-center rounded-full border sm:hidden"
+        aria-label={`Appearance: ${choices[current].label}. Switch to ${next.label}`}
+        onClick={() => select(next.label.toLowerCase())}
+      >
+        <Current aria-hidden size={17} />
+      </button>
+      <fieldset className="hidden sm:flex shrink-0 rounded-full border bg-muted p-1">
+        <legend className="sr-only">Appearance</legend>
+        {choices.map(({ label, Icon }) => (
+          <label
+            key={label}
+            title={label}
+            className="relative grid size-9 place-items-center"
+          >
+            <input
+              type="radio"
+              name="appearance"
+              value={label.toLowerCase()}
+              aria-label={label}
+              checked={appearance === label.toLowerCase()}
+              onChange={(event) => select(event.target.value)}
+              className="peer absolute inset-0 cursor-pointer appearance-none rounded-full checked:bg-foreground focus-visible:outline-offset-2 forced-colors:checked:border-2"
+            />
+            <Icon
+              aria-hidden
+              size={17}
+              className="pointer-events-none relative text-muted-foreground peer-hover:peer-not-checked:text-foreground peer-checked:text-background"
+            />
+          </label>
+        ))}
+      </fieldset>
+    </>
   );
 }

@@ -14,11 +14,11 @@ export function NavTools() {
       kind: "Section",
     })),
     ...publishedWriteups.map(
-      ({ project: { id, title, description, technologies } }) => ({
+      ({ project: { id, title, subtitle, description, technologies } }) => ({
         title,
         href: projectPath(id),
         kind: "Project write-up",
-        keywords: [description, ...technologies].join(" "),
+        keywords: [subtitle, description, ...technologies].join(" "),
       }),
     ),
     ...publishedWriting.map(({ slug, title, type, summary }) => ({

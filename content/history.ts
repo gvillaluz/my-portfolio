@@ -47,10 +47,23 @@ export type Credential = {
   title: string;
   issuer: string;
   year: number;
+  expectedGraduation?: number;
+  focus?: string;
   url?: string;
 };
 
-const publishedEducation: Credential[] = [];
+const publishedEducation: Credential[] = testContent
+  ? []
+  : [
+      {
+        title: "Bachelor of Science in Information Technology",
+        issuer: "EARIST · Manila, Philippines",
+        year: 2023,
+        expectedGraduation: 2027,
+        focus:
+          "Focus areas include full-stack development, mobile applications, and applied AI.",
+      },
+    ];
 const publishedCertifications: Credential[] = [];
 
 const sampleCertificate: Credential = {

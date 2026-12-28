@@ -2,6 +2,28 @@ import { expect, test } from "@playwright/test";
 
 const content = process.env.TEST_CONTENT;
 
+test("education shows the degree, expected graduation and focus areas", async ({
+  page,
+}) => {
+  test.skip(!!content);
+  await page.goto("/#education");
+  const education = page.getByRole("region", { name: "Education" });
+  for (const width of [1280, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    for (const text of [
+      "Bachelor of Science in Information Technology",
+      "EARIST · Manila, Philippines",
+      "2023–2027 (Expected)",
+      "Focus areas include full-stack development, mobile applications, and applied AI.",
+    ]) {
+      await expect(education.getByText(text, { exact: true })).toBeVisible();
+    }
+    expect(
+      await education.evaluate((el) => el.scrollWidth),
+    ).toBeLessThanOrEqual(width);
+  }
+});
+
 test("recruiters can scan work from newest to oldest", async ({ page }) => {
   test.skip(content !== "full");
   await page.goto("/");

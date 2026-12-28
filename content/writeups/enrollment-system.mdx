@@ -1,11 +1,54 @@
-During senior high school enrollment, staff register Grade 11 and Grade 12 students and check their documents. Administrators then face a different problem. How many sections should they create when the number of students doesn’t divide evenly?
+## From the enrollment desk to a class list
 
-## The last few students
+Imagine a Grade 11 student arriving with a report card but no birth certificate. A staff member enters the student’s Learner Reference Number, selects the track and strand, then checks off the report card. They can leave a note about the missing certificate for the next person who opens the checklist.
 
-The batch assignment service uses a target section size. It rejects zero and negative values, then uses the remainder to decide whether to open another section.
+Once the student is enrolled, the administrator can assign them to a section with other Grade 11 students in the same strand. Staff can then select that section and export its class list.
 
-Consider a single group with a target of 30 students per section. With **69 students**, two groups of 30 leave nine students over. The service keeps two sections. With **70 students**, the remainder reaches ten and the service creates a third section.
+## Why one more student can change every class
 
-## What the target means
+Suppose the administrator sets a target of **30 students per section**. Here’s what happens in one grade and strand as enrollment grows.
 
-In the first example, two sections must accommodate all 69 students. At least one section will exceed 30. The [sectioning rule](https://github.com/gvillaluz/enrollment-system/blob/b6f3dab720ff712f4cef0cf3d71d3aa4b1184d05/src/main/java/com/enrollmentsystem/services/BatchSectioningService.java) treats the target as a guide for forming groups, so administrators can’t rely on it to enforce a room capacity.
+- **69 students** split into two sections of **35 and 34**.
+- **70 students** split into three sections of **24, 23 and 23**.
+
+The difference comes from the remainder. After two groups of 30, nine extra students fall below the threshold for opening another section. Ten reach it. Once the system knows how many sections to create, it distributes everyone across them.
+
+That makes 30 a planning target. If a classroom has exactly 30 seats, the first arrangement won’t fit. Staff need to check room sizes before finalizing the lists.
+
+## What happens if enrollment changes?
+
+Adding a student doesn’t automatically reshuffle the classes. If an administrator runs sectioning again, the system warns them that it will replace **all sections for the active school year**. That includes custom section names and room assignments, even in other strands. The new sections start with rooms marked **TBA**.
+
+## What I built
+
+I developed the JavaFX desktop app and Java services, with a shared MySQL database on the school’s local network. My teammates handled the academic documentation.
+
+<div className="divide-y border-y">
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">How staff track missing documents</summary>
+    <div className="mt-4 space-y-4">
+      <p>The <a href="https://github.com/gvillaluz/enrollment-system/blob/b6f3dab720ff712f4cef0cf3d71d3aa4b1184d05/src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/EnrollmentFormController.java">registration form</a> captures student and academic details. In the <a href="https://github.com/gvillaluz/enrollment-system/blob/b6f3dab720ff712f4cef0cf3d71d3aa4b1184d05/src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/RequirementsController.java">requirements table</a>, each document has its own checkbox. Staff can distinguish an SF9 report card from a PSA birth certificate and open notes from the student’s row.</p>
+      <p>After sectioning, the <a href="https://github.com/gvillaluz/enrollment-system/blob/b6f3dab720ff712f4cef0cf3d71d3aa4b1184d05/src/main/java/com/enrollmentsystem/controllers/dashboard/academic/ClasslistGeneratorController.java">class list screen</a> brings the student’s reference number, name and assigned section together for export.</p>
+    </div>
+  </details>
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">How the sectioning algorithm balances class sizes</summary>
+    <div className="mt-4 space-y-4">
+      <p>The <a href="https://github.com/gvillaluz/enrollment-system/blob/b6f3dab720ff712f4cef0cf3d71d3aa4b1184d05/src/main/java/com/enrollmentsystem/services/BatchSectioningService.java">Java service</a> rejects a target of zero or less. It groups enrolled students by strand and grade for the active school year. Each nonempty group gets at least one section, with an extra section when the remainder reaches ten.</p>
+      <p>It assigns students in round-robin order. For three sections, the fourth student goes back to the first section. The service processes male and female records in two passes, keeping the same counter across both so the second pass picks up where the first left off.</p>
+    </div>
+  </details>
+  <details className="py-4">
+    <summary className="cursor-pointer font-medium">How I handle a second run</summary>
+    <div className="mt-4 space-y-4">
+      <p>The service restricts batch sectioning to administrators. When sections already exist, the <a href="https://github.com/gvillaluz/enrollment-system/blob/b6f3dab720ff712f4cef0cf3d71d3aa4b1184d05/src/main/java/com/enrollmentsystem/controllers/dashboard/enrollment/BatchSectioningController.java">confirmation dialog</a> names the school year and explains what the administrator will lose before they select Run again.</p>
+      <p>The service clears the old assignments, replaces the sections and saves the new placements in a single database transaction. It records the run in the audit log before committing. If section creation or assignment fails, it rolls back the changes.</p>
+    </div>
+  </details>
+</div>
+
+## What I’d improve
+
+I’d add a preview before the administrator confirms a rerun. It would show the proposed class sizes beside the current ones and flag sections that exceed the available seats. That would make the jump from 69 to 70 students visible before staff lose any room assignments.
+
+**Project status** — I demonstrated the system for this academic project. Handover to Antipolo City Senior High School is pending. The screenshot uses sample data.

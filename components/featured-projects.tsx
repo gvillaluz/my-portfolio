@@ -1,5 +1,7 @@
 "use client";
 
+import { StudyVisual } from "./study-visual";
+import { studies } from "@/content/studies";
 import { projectPath } from "@/lib/paths";
 import { useRef, useState } from "react";
 import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
@@ -20,10 +22,10 @@ export function FeaturedProjects({ writeupIds }: { writeupIds: string[] }) {
 
   return (
     <>
-      <h2 className="text-4xl font-medium tracking-[-0.05em] sm:text-5xl">
-        Featured projects
-      </h2>
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="text-3xl font-medium tracking-[-0.05em] sm:text-5xl">
+          Featured projects
+        </h2>
         <Button
           ref={trigger}
           variant="outline"
@@ -81,47 +83,84 @@ export function FeaturedProjects({ writeupIds }: { writeupIds: string[] }) {
           Clear filters
         </Button>
       )}
-      <ol className="mt-6 divide-y border-y">
+      <ol className="mt-4 grid gap-x-9 gap-y-7 border-y py-5 sm:mt-6 sm:gap-y-10 sm:py-8 md:grid-cols-2">
         {matches.map(
-          ({ id, title, description, technologies, source }, index) => (
-            <li key={id} id={id} className="scroll-mt-8 py-8 sm:flex sm:gap-6">
-              <span
-                aria-hidden
-                className="font-mono text-sm text-muted-foreground sm:pt-2"
+          (
+            { id, title, subtitle, description, technologies, source },
+            index,
+          ) => {
+            const flagship = id === "marikina-market-ticketing";
+            const hasStudy = writeupIds.includes(id);
+            return (
+              <li
+                key={id}
+                id={id}
+                className={
+                  flagship
+                    ? "study grid min-w-0 gap-3.5 sm:gap-5 border-b pb-8 md:col-span-2 md:grid-cols-[1.2fr_1fr] md:items-center md:gap-9"
+                    : "study flex min-w-0 flex-col gap-3.5 sm:gap-5"
+                }
               >
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div className="flex-1">
-                <div className="flex flex-wrap items-baseline justify-between gap-x-4">
-                  <h3 className="text-2xl font-medium tracking-tight sm:text-3xl">
-                    {writeupIds.includes(id) ? (
+                <StudyVisual id={id} />
+                <div className="flex flex-1 flex-col">
+                  <div className="grid grid-cols-[auto_1fr] items-baseline gap-x-3">
+                    <span
+                      aria-hidden
+                      className="font-mono text-sm text-muted-foreground"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <h3
+                      className={
+                        flagship
+                          ? "text-2xl sm:text-3xl font-semibold tracking-[-0.045em] lg:text-4xl"
+                          : "text-2xl font-semibold tracking-tight"
+                      }
+                    >
+                      {hasStudy ? (
+                        <a
+                          href={projectPath(id)}
+                          className="no-underline hover:underline"
+                        >
+                          {title}
+                        </a>
+                      ) : (
+                        title
+                      )}
+                    </h3>
+                    <p className="col-start-2 mt-1 text-base font-medium tracking-tight">
+                      {subtitle}
+                    </p>
+                    <p className="col-start-2 mt-1 text-sm text-muted-foreground">
+                      {studies[id].role}
+                    </p>
+                  </div>
+                  <p className="mt-3 leading-relaxed text-pretty text-muted-foreground">
+                    {description}
+                  </p>
+                  <p className="mt-3 mb-2 font-mono text-sm leading-6 text-muted-foreground">
+                    {technologies.join(" · ")}
+                  </p>
+                  <div className="mt-auto flex flex-wrap items-center gap-x-5 text-sm font-medium [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center [&_a]:gap-1">
+                    {hasStudy && (
                       <a
                         href={projectPath(id)}
-                        className="decoration-1 hover:text-muted-foreground"
+                        aria-label={`Case study for ${title}`}
                       >
-                        {title}
+                        Case study →
                       </a>
-                    ) : (
-                      title
                     )}
-                  </h3>
-                  <a
-                    href={source}
-                    aria-label={`Source for ${title}`}
-                    className="inline-flex min-h-11 items-center gap-1 font-mono text-sm hover:text-muted-foreground"
-                  >
-                    Source <ArrowUpRight aria-hidden size={16} />
-                  </a>
+                    <a href={source} aria-label={`Source for ${title}`}>
+                      Source <ArrowUpRight aria-hidden size={15} />
+                    </a>
+                    {studies[id].demo && (
+                      <a href={studies[id].demo}>Live demo ↗</a>
+                    )}
+                  </div>
                 </div>
-                <p className="mt-2 max-w-lg leading-relaxed text-pretty text-muted-foreground">
-                  {description}
-                </p>
-                <p className="mt-4 font-mono text-sm leading-6">
-                  {technologies.join(" · ")}
-                </p>
-              </div>
-            </li>
-          ),
+              </li>
+            );
+          },
         )}
       </ol>
     </>

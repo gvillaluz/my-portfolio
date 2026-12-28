@@ -1,7 +1,7 @@
 import { testContent } from "./build";
 
 // Set only after Kian confirms the public inquiry address.
-const verifiedEmail: string | undefined = undefined;
+const verifiedEmail: string | undefined = "kiangabrielsalaysay@gmail.com";
 
 export const email =
   testContent === "full"

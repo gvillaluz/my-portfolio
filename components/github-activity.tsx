@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 type PublicEvent = {
   id: string;
@@ -26,6 +26,16 @@ const date = new Intl.DateTimeFormat("en-US", {
 
 export function GitHubActivity({ handle }: { handle: string }) {
   const [events, setEvents] = useState<PublicEvent[]>([]);
+  const feed = useRef<HTMLDivElement>(null);
+
+  // Retarget an in-page jump if the feed grew above it during smooth scrolling.
+  useLayoutEffect(() => {
+    const target = document.querySelector("main > section:target:focus");
+    if (!feed.current || !target) return;
+    const activity = feed.current.getBoundingClientRect();
+    const { top } = target.getBoundingClientRect();
+    if (top >= activity.bottom && top > 0) target.scrollIntoView();
+  }, [events]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -59,7 +69,7 @@ export function GitHubActivity({ handle }: { handle: string }) {
 
   if (!events.length) return null;
   return (
-    <div className="mt-8">
+    <div ref={feed} className="mt-8">
       <h3 className="text-lg font-medium">Recent GitHub activity</h3>
       <ul className="mt-3 space-y-3">
         {events.map((event) => (
