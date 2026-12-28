@@ -1,10 +1,12 @@
 # Kian Salaysayâ€™s portfolio
 
+[Live portfolio](https://kian-salaysay.vercel.app/) · [Release record](docs/specs/001-portfolio/release.md)
+
 Run `npm ci` and `npm run dev` for local development. Use `npm run typecheck` for TypeScript and `npm run build` followed by `npm start` for the public build.
 
 ## Homepage
 
-- Edit the typed profile in `content/profile.ts` and its actions in `components/profile-sidebar.tsx`.
+- Edit the typed profile in `content/profile.ts` and its actions in `components/home-sections.tsx`.
 - Add verified optional fields to the published profile outside the full test case. Use an IANA identifier for `timeZone` and site-relative paths to files in `public/` for `portrait` and `resume`. Omit unavailable fields. The full Playwright build copies synthetic assets into its own build directory.
 - Put each section in its own component. Add its unique fragment ID, label and component to `homeSections` in `components/home-sections.tsx` only when it has published content. This list drives both the page and primary navigation. Each section gets a named, focusable region. Start its headings at level two.
 - Use the shared colors and fonts in `app/globals.css` and the shadcn button in `components/ui/button.tsx`.
@@ -34,17 +36,20 @@ Set `published: false` until the piece is ready. Only published records appear i
 
 ## Public URLs and sharing
 
-Set `SITE_URL` to the public origin (including https://) before building. On Vercel the default is the production domain from `VERCEL_PROJECT_PRODUCTION_URL`. Local builds fall back to `http://localhost:3000`. Rebuild after changing domains.
+Vercel supplies the production origin through `VERCEL_PROJECT_PRODUCTION_URL`. Set `SITE_URL` only to override it with an HTTPS origin without a path. Local builds fall back to `http://localhost:3000`. Rebuild after a domain change.
 
-Home, published project write-ups and published writing supply the sitemap and 1200 Ã— 630 sharing images. Check both complete and incomplete content with `npm test -- tests/discovery.spec.ts --workers=1` using the test settings above.
+The [sitemap](https://kian-salaysay.vercel.app/sitemap.xml) includes the homepage, projects index, certifications, published case studies and any published writing. Each page has a 1200 × 630 sharing image. Run `npm test -- tests/discovery.spec.ts --workers=1` for each content mode to check discovery metadata.
 
 ## Release on Vercel
 
-Before connecting GitHub, complete the owner review in [the release record](docs/specs/001-portfolio/release.md). Importing a repository can start a deployment.
+The `kian-salaysay` project builds from the repository root using the Next.js defaults. GitHub pull requests get preview deployments. Merging into `main` automatically deploys to production.
 
-1. With permission to deploy, authorize the [Vercel GitHub integration](https://vercel.com/docs/deployments/git/vercel-for-github) for `gvillaluz/my-portfolio`. Import the repository into the intended team, use the repository root, select Next.js and leave the install, build and output settings at their framework defaults. Confirm the approved production branch (currently the GitHub default is `main`). Use a preview to check changes before merging.
-2. Confirm the production hostname above or set `SITE_URL` to its HTTPS origin without a path. Leave `PORTFOLIO_TEST_BUILD`, `TEST_PORT` and `TEST_CONTENT` unset. Defer custom DNS.
-3. Review analytics before release. When `VERCEL_ENV=production`, the app loads Vercel Analytics unless `PLAUSIBLE_ENDPOINT` overrides it. Local and preview builds skip analytics when the endpoint is unset. Setting an endpoint sends events there even on previews, so keep it out of local and preview settings. The endpoint is public and must contain no secrets.
-4. After an authorized release, check canonical URLs, the sitemap, robots, sharing images, contact links and rÃ©sumÃ© against the actual deployment. Verify analytics in the chosen providerâ€™s dashboard. Removing the Plausible endpoint on Vercel production restores the Vercel integration.
+1. Run the checks above and review the Vercel preview linked on the pull request. Leave `PORTFOLIO_TEST_BUILD`, `TEST_PORT` and `TEST_CONTENT` unset on Vercel.
+2. After merging, confirm the production deployment matches the merge commit. Check the live homepage, résumé, contact links, canonical URLs, sharing images, sitemap and robots file.
+3. Keep `public/google04b4ec951bf9240e.html` at its current path. Google Search Console uses it to verify ownership. If the hostname changes, verify the new property and submit its sitemap.
+
+## Analytics
+
+Vercel Web Analytics is enabled in production. The app skips analytics locally and on previews unless `PLAUSIBLE_ENDPOINT` is set. That public setting overrides Vercel Analytics and sends events to the specified endpoint in any environment. Keep secrets out of it. Playwright uses a local endpoint.
 
 The app tracks pageviews and selected project, demo, email, social and rÃ©sumÃ© clicks. It uses canonical URLs without query strings or fragments. The Plausible request omits credentials and referrer information. Confirm provider settings and any required disclosures before release.
