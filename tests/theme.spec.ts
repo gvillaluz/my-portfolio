@@ -47,7 +47,9 @@ test("keyboard users can override the device theme and return to System", async 
     const choice = appearance.getByRole("radio", { name });
     await expect(choice).toBeChecked();
     await expect(choice).toBeFocused();
-    await expect(choice).toHaveCSS("background-color", foreground);
+    const indicator = appearance.locator('span[aria-hidden="true"]');
+    await expect(indicator).toHaveCSS("background-color", foreground);
+    await expect.poll(() => indicator.boundingBox()).toEqual(await choice.boundingBox());
     await expect(choice).toHaveCSS("outline-style", "solid");
     await expect(choice).toHaveCSS("outline-color", foreground);
     await expect(page.locator("body")).toHaveCSS(

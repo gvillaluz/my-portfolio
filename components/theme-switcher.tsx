@@ -11,6 +11,7 @@ const choices = [
 
 export function ThemeSwitcher() {
   const [appearance, setAppearance] = useState("system");
+  const [hasSelected, setHasSelected] = useState(false);
 
   useEffect(() => {
     try {
@@ -22,6 +23,7 @@ export function ThemeSwitcher() {
   }, []);
 
   function select(value: string) {
+    setHasSelected(true);
     setAppearance(value);
     try {
       localStorage.setItem("appearance", value);
@@ -46,8 +48,15 @@ export function ThemeSwitcher() {
       >
         <Current aria-hidden size={17} />
       </button>
-      <fieldset className="hidden sm:flex shrink-0 rounded-full border bg-muted p-1">
+      <fieldset className="relative hidden sm:flex shrink-0 rounded-full border bg-muted p-1">
         <legend className="sr-only">Appearance</legend>
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute left-1 top-1 size-9 rounded-full bg-foreground forced-colors:hidden ${
+            hasSelected ? "motion-safe:transition-transform motion-safe:duration-250 motion-safe:ease-out" : ""
+          }`}
+          style={{ transform: `translateX(${current * 100}%)` }}
+        />
         {choices.map(({ label, Icon }) => (
           <label
             key={label}
@@ -61,7 +70,7 @@ export function ThemeSwitcher() {
               aria-label={label}
               checked={appearance === label.toLowerCase()}
               onChange={(event) => select(event.target.value)}
-              className="peer absolute inset-0 cursor-pointer appearance-none rounded-full checked:bg-foreground focus-visible:outline-offset-2 forced-colors:checked:border-2 motion-safe:transition-colors"
+              className="peer absolute inset-0 cursor-pointer appearance-none rounded-full focus-visible:outline-offset-2 forced-colors:checked:border-2"
             />
             <Icon
               aria-hidden
