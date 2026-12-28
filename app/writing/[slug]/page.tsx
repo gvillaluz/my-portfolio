@@ -24,12 +24,12 @@ export async function generateMetadata(props: Props) {
 export default async function WritingPage(props: Props) {
   const piece = await getPiece(props);
   return (
-    <div className="mx-auto max-w-6xl px-6 sm:px-10 lg:px-16">
+    <>
       <StructuredData page={writingPage(piece)} />
-      <SiteNav />
-      <main className="mx-auto max-w-2xl py-12 wrap-anywhere md:py-20">
+      <SiteNav section="writing" />
+      <main className="site-content py-12 wrap-anywhere md:py-20">
         <ReadingProgress />
-        <article>
+        <article className="mx-auto max-w-3xl">
           <WritingDetails piece={piece} />
           <h1 className="mt-4 text-4xl font-medium tracking-tight sm:text-5xl">
             {piece.title}
@@ -40,6 +40,6 @@ export default async function WritingPage(props: Props) {
           </div>
         </article>
       </main>
-    </div>
+    </>
   );
 }

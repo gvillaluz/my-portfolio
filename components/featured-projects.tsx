@@ -12,7 +12,14 @@ const options = [
   ...new Set(projects.flatMap((project) => project.technologies)),
 ].sort();
 
-export function FeaturedProjects({ writeupIds }: { writeupIds: string[] }) {
+export function FeaturedProjects({
+  writeupIds,
+  indexTitle,
+}: {
+  writeupIds: string[];
+  indexTitle?: string;
+}) {
+  const ProjectHeading = indexTitle ? "h2" : "h3";
   const trigger = useRef<HTMLButtonElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
@@ -23,9 +30,15 @@ export function FeaturedProjects({ writeupIds }: { writeupIds: string[] }) {
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h2 className="text-3xl font-medium tracking-[-0.05em] sm:text-5xl">
-          Featured projects
-        </h2>
+        {indexTitle ? (
+          <h1 className="text-4xl font-medium tracking-[-0.05em] sm:text-6xl">
+            {indexTitle}
+          </h1>
+        ) : (
+          <h2 className="text-3xl font-medium tracking-[-0.05em] sm:text-5xl">
+            Featured projects
+          </h2>
+        )}
         <Button
           ref={trigger}
           variant="outline"
@@ -110,7 +123,7 @@ export function FeaturedProjects({ writeupIds }: { writeupIds: string[] }) {
                     >
                       {String(index + 1).padStart(2, "0")}
                     </span>
-                    <h3
+                    <ProjectHeading
                       className={
                         flagship
                           ? "text-2xl sm:text-3xl font-semibold tracking-[-0.045em] lg:text-4xl"
@@ -127,7 +140,7 @@ export function FeaturedProjects({ writeupIds }: { writeupIds: string[] }) {
                       ) : (
                         title
                       )}
-                    </h3>
+                    </ProjectHeading>
                     <p className="col-start-2 mt-1 text-base font-medium tracking-tight">
                       {subtitle}
                     </p>
