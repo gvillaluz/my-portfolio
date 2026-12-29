@@ -1,10 +1,18 @@
 # Portfolio release record
 
+## Production follow-up, 29 December 2026
+
+We verified both updates in production. [PR #21](https://github.com/gvillaluz/my-portfolio/pull/21) aligned inner pages with the homepage and restored focus to the search field. [PR #22](https://github.com/gvillaluz/my-portfolio/pull/22) removed duplicate navigation underlines and added theme transitions and a sliding indicator for the selected theme.
+
+Google Search Console reported “URL is unknown to Google” for the [homepage](https://kian-salaysay.vercel.app/). The live test confirmed the page could be indexed. Google rejected the indexing request with “Quota Exceeded” and returned this message:
+
+> Sorry--we couldn't process this request because you've exceeded your daily quota. Please try submitting this again tomorrow.
+
 ## Production release, 28 December 2026
 
 [The portfolio](https://kian-salaysay.vercel.app/) is live on Vercel. The initial release followed [PR #16](https://github.com/gvillaluz/my-portfolio/pull/16). [PR #17](https://github.com/gvillaluz/my-portfolio/pull/17) confirmed that GitHub pull requests receive previews and merges to `main` deploy automatically. Vercel Web Analytics recorded a production page view. See the [release instructions](../../../README.md#release-on-vercel) for future changes.
 
-Google Search Console verified ownership using the HTML file from [PR #18](https://github.com/gvillaluz/my-portfolio/pull/18). Google read the sitemap successfully and discovered eight pages. The homepage was awaiting indexing at the last inspection. The manual request reached Google's daily quota.
+Google Search Console verified ownership using the HTML file from [PR #18](https://github.com/gvillaluz/my-portfolio/pull/18). Google read the sitemap successfully and discovered eight pages. The homepage was awaiting indexing on 28 December. The manual request reached Google's daily quota.
 
 [PR #19](https://github.com/gvillaluz/my-portfolio/pull/19) deferred search rendering, reduced project thumbnail sizes and avoided redundant navigation updates. The default Playwright suite passed 60 tests with 9 configuration skips. Production commit `a9e21d5` served all eight sitemap pages with matching canonical URLs and distinct titles and descriptions.
 
