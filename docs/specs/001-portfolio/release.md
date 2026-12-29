@@ -1,6 +1,24 @@
-# Production readiness for #15
+# Portfolio release record
 
-## Review verification, 2026-12-26 to 2026-12-27
+## Production follow-up, 29 December 2026
+
+We verified both updates in production. [PR #21](https://github.com/gvillaluz/my-portfolio/pull/21) aligned inner pages with the homepage and restored focus to the search field. [PR #22](https://github.com/gvillaluz/my-portfolio/pull/22) removed duplicate navigation underlines and added theme transitions and a sliding indicator for the selected theme.
+
+Google Search Console reported “URL is unknown to Google” for the [homepage](https://kian-salaysay.vercel.app/). The live test confirmed the page could be indexed. Google rejected the indexing request with “Quota Exceeded” and returned this message:
+
+> Sorry--we couldn't process this request because you've exceeded your daily quota. Please try submitting this again tomorrow.
+
+## Production release, 28 December 2026
+
+[The portfolio](https://kian-salaysay.vercel.app/) is live on Vercel. The initial release followed [PR #16](https://github.com/gvillaluz/my-portfolio/pull/16). [PR #17](https://github.com/gvillaluz/my-portfolio/pull/17) confirmed that GitHub pull requests receive previews and merges to `main` deploy automatically. Vercel Web Analytics recorded a production page view. See the [release instructions](../../../README.md#release-on-vercel) for future changes.
+
+Google Search Console verified ownership using the HTML file from [PR #18](https://github.com/gvillaluz/my-portfolio/pull/18). Google read the sitemap successfully and discovered eight pages. The homepage was awaiting indexing on 28 December. The manual request reached Google's daily quota.
+
+[PR #19](https://github.com/gvillaluz/my-portfolio/pull/19) deferred search rendering, reduced project thumbnail sizes and avoided redundant navigation updates. The default Playwright suite passed 60 tests with 9 configuration skips. Production commit `a9e21d5` served all eight sitemap pages with matching canonical URLs and distinct titles and descriptions.
+
+Google PageSpeed Insights scored performance, accessibility, best practices and SEO at 100 in both the [mobile](https://pagespeed.web.dev/analysis/https-kian-salaysay-vercel-app/jssns9k5b77r1ke3tmkl61?form_factor=mobile) and [desktop](https://pagespeed.web.dev/analysis/https-kian-salaysay-vercel-app/jssns9k5b77r1ke3tmkl61?form_factor=desktop) homepage tests. Largest Contentful Paint was 1.1 seconds on mobile and 0.3 seconds on desktop. Both reported zero blocking time and layout shift. These were individual lab runs. Real-user data was unavailable.
+
+## Local verification for #15, 2026-12-26 to 2026-12-27
 
 Ran `npm ci` and production Chromium journeys with `npm test -- --workers=2`, `TEST_PORT=3216` and `SITE_URL=https://portfolio.example.org`. Type checking passed with `npm run typecheck`. Skips apply to other content modes.
 
@@ -45,11 +63,4 @@ After the navbar update, the default production suite passed 60 tests with 9 con
 
 Automated Chromium checks covered all eight sitemap pages at 1,440px in light mode and 390px in dark mode. No axe violations were reported on initial page views. Canonical URLs matched the local sitemap, structured data parsed and all eight sharing images measured 1,200 by 630. Local homepage LCP was about 0.25 seconds in both runs, with CLS below 0.002. These are single local samples without a populated activity feed.
 
-The production dependency audit reported no known vulnerabilities. A pattern scan found no apparent credentials in the inspected source and built assets. The local handoff is excluded from Git. Of 34 external destinations from the rendered HTML, 33 responded successfully and LinkedIn rejected the automated check.
-
-## Before publication
-
-- Review the exact Git changes with Kian. Include the new routes, components, content, tests and public assets. Keep local handoff notes out of the public repository.
-- Confirm the LinkedIn destination manually. Automated access returned HTTP 999. No other external link check failed.
-- Confirm the deployment team, branch, public origin and analytics choice before publishing. See the [release instructions](../../../README.md#release-on-vercel). Production Vercel Analytics and Plausible are separate code paths. The Playwright suite intercepts the latter.
-- After an authorized deployment, verify the real canonical URLs, sitemap, sharing images, résumé and analytics delivery. Local emulation does not verify physical device behavior, screen readers or real visitor performance.
+The production dependency audit reported no known vulnerabilities. A pattern scan found no apparent credentials in the inspected source and built assets. Of 34 external destinations from the rendered HTML, 33 responded successfully and LinkedIn rejected the automated check.
